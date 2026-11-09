@@ -1777,6 +1777,22 @@ VOLUMEN hasta el día en curso (n+1), un día antes que la conversión. El segui
 así que hace de control de los insumos: no hace falta re-correr la matriz ni los insumos.
 Septiembre CERRADO: alfa +3.2% (real S/16,962,973), recupero +13.3% (real S/2,945,946); `SEGUIMIENTO.md`.
 
+**HECHO 2026-10-15: PRIMER SEGUIMIENTO DE OCTUBRE (al 14-oct) Y ARTIFACT «META DE OCTUBRE».** Alfa **0.957**
+(stock 0.963, nuevos 0.953; corr. 0.972), recupero **0.850** (stock 0.788). Volumen +3.5% (+4.1% al 15); la brecha
+de nuevos es de velocidad (−7.9% por sol que entró). Detalle en `SEGUIMIENTO.md`. Artifact
+[📍 Meta de octubre](https://claude.ai/artifact/XmZjaoCMUhjBN84W31ZJuV) (privado: compartirlo lo decide el usuario),
+fuente `meta_octubre.html` + `armar_meta_octubre.py` (como el de septiembre, sin el puente desde la v1; trae el
+cuadre del stock contra la asignación y el cierre de septiembre). **Cada día:**
+```
+bash scripts/run_athena.sh tarea25_real_v2.sql > datos_tarea25/real_v2_octubre.csv
+python seguimiento_v2.py 202610 datos_tarea25/insumos_octubre.csv datos_tarea25/real_v2_octubre.csv <día>
+python armar_meta_octubre.py <día>      # luego editar a mano la nota entre <!--LECTURA--> y republicar
+```
+**Quedó sin revisar:** (a) el control del stock del día 1 que re-lee el seguimiento contra los insumos (el handoff
+lo pedía; no se miró); (b) el 8-oct (S/344k asegurado contra S/572k esperados): ¿gestión, un día de pagos que
+Mambu todavía no registró (se re-expresa −0.3% a −0.8%), o un tema de datos? Re-medir y, si se sostiene,
+mirarlo por banda/tramo.
+
 Texto original del ciclo — **Desde el 2-oct** (la foto del día en curso está incompleta, y el stock v2 se lee de la fila del 1-oct):
 1. **Matriz de nuevos:** `bash scripts/run_athena.sh tarea25_matriz_nuevos.sql > datos_tarea25/v2_matriz_nuevos.csv`
    (ya escrita: fotos hasta el 1-oct, entradas hasta el 30-sep; las de septiembre quedan truncadas y no
