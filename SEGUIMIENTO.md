@@ -40,6 +40,7 @@ recupero real vía `dts_mambu_loans_hist`) ajustando las fechas, y anotar el res
 | Julio 2026 | S/3,882,039 | S/3,280,551 | **+18.3%** | -0.9% | +21.5% | 25.07% | `dias_atraso_cuota`, rodante. Motor viejo (`dayslate`): +17.6% (ver histórico abajo). |
 | Agosto 2026 | S/2,108,435 | S/2,178,078 | **-3.2%** | +7.7% | -7.9% | 13.38% (fijo) | **CERRADA 2026-09-01.** Motor viejo (`dayslate`) a propósito — era un mes en curso cuando se migró el motor (18e). **Real medido también con `dayslate`, la misma definición que la meta** (`tarea19_real_agosto_recupero_cierre.sql`): compararla contra el real de `dias_atraso_cuota` inflaría el error por cambio de universo, no por ejecución. Ese real, como referencia, es S/3,174,012 = **146%** del de `dayslate` — en línea con el 148-157% que 18e midió en junio/julio. Stock S/711,160 + nuevos S/1,397,275. Ver `meta_agosto.py` v3. |
 | Septiembre 2026 | S/3,338,715 | S/2,945,946 | **+13.3%** | +25.9% | +9.7% | 20.61% (anclada) | **CERRADA 2026-10-01. Meta re-fijada con el motor v2** (decisión del usuario del 14-sep; reenganches incluidos, tasa anclada, arrastre fuera): stock S/821,765 + nuevos S/2,516,950. Real de `tarea25_real_v2_septiembre.sql` + `seguimiento_v2.py 202609 ... 30`; corr. diaria 0.920 (stock 0.987, nuevos 0.931). **El stock es la brecha:** activa casi lo esperado (alfa +4.9%) pero rebaja 20.6% menos — los antiguos que pagan pagan menos saldo. **Contra la publicada v1** (S/3,928,776, registro): real v1 S/2,969,034, **+32.3%** (stock +15.7%, nuevos +35.4%). |
+| Octubre 2026 | S/3,765,371 | S/3,447,496 | **+9.2%** | +22.4% | +4.7% | 20.52% (anclada) | **CERRADA 2026-11-09.** Meta v2 fijada el 1-oct: stock S/1,077,159 + nuevos S/2,688,213. Real de `tarea25_real_v2.sql` (fechas de octubre) + `seguimiento_v2.py 202610 ... 31` (log `datos_tarea25/seguimiento_v2_202610_d31.log`); corr. diaria 0.931 (stock 0.984, nuevos 0.927). **El stock repite septiembre:** activa casi lo esperado (alfa +4.7%) pero rebaja 18.3% menos (real/proy 0.817); segundo mes seguido. Nuevos 0.955. |
 
 Magnitud media de error de cierre (7 meses, motor nuevo): 7.83%. Correlación media de
 incrementos diarios: **0.837** (vs. 0.560 antes del refinamiento v2). Calibración: nuevos
@@ -171,19 +172,28 @@ rodante `[M-12,M-1]` sin leak (tasa y curva); stock ventana fija 202504-202606. 
 | Julio 2026 | S/16,816,807 | S/17,323,922 | **-2.9%** | -3.5% | -2.8% | 0.880 | El mes más parejo entre componentes. Su calendario de fin de mes no tiene ningún vencimiento de fin de semana, y por eso es el que más mejora con la curva por día de semana (-5.0% → -2.9%). | Idem. |
 | Agosto 2026 | S/17,117,628 | S/17,322,872 | **-1.2%** | -1.3% | -1.1% | — | El mes más ajustado de todo el proyecto, y el más parejo entre componentes (stock -1.3%, nuevos -1.1%). Rompe la racha: "nuevos" venía subestimando en los 7 meses anteriores entre -2.8% y -21.6%. | **CERRADA 2026-09-01.** Meta con motor v2 (W3), sin el factor de cierre de stock (v3) — deliberado, ver bloque 2026-08-26: stock S/3,795,022 + nuevos S/13,322,607. Curvas [202507-202606]. `meta_agosto_capital_asegurado.py` v8; real de `tarea19_real_agosto_cierre.sql`. **Caveat de honestidad:** las curvas nunca vieron agosto, pero la ADOPCIÓN de W3 se decidió el 26-ago con 25 días del mes ya visibles — no es un test prospectivo limpio como lo será septiembre. Los cortes publicados se movieron al re-medir (21-ago S/11,595,123→S/11,547,707, -0.4%; 25-ago S/13,484,959→S/13,398,433, -0.6%): `dts_mambu_loans_hist` se re-expresa para días pasados. |
 | Septiembre 2026 | S/17,504,932 | S/16,962,973 | **+3.2%** | +4.9% | +2.8% | 0.952 | **Primera meta prospectiva con el motor v2.** La brecha de nuevos era de ARRANQUE, no de conversión: el cociente real/proy de nuevos fue 0.84 el día 4, 0.908 el 14 y **0.973 al cierre**; el activado por sol que entró cerró −1.2% contra la curva (−10.0% al 14). Entró en mora 1.5% menos de lo esperado (tasa realizada 20.29% contra 20.82% histórica de los mismos días). Stock 0.953, corr. 0.993. | **CERRADA 2026-10-01.** Meta re-fijada el 14-sep con v2 (`datos_tarea24/meta_v2_202609.csv`), como habría salido el 1-sep: stock S/3,529,832 + nuevos S/13,975,100. **Contra la publicada v1** (S/20,477,271, registro): real v1 S/17,043,399, **+20.1%** (stock +1.2%, nuevos +23.0%) — casi todo el sesgo era el denominador de la tasa (bug 28). Ojo: la descomposición de `seguimiento_septiembre.py` (v1) lee entradas solo hasta el 12-sep y su línea «saldo que entró» no sirve al cierre. |
+| Octubre 2026 | S/19,309,495 | S/18,981,532 | **+1.7%** | +4.7% | +0.9% | 0.962 | **Segunda meta prospectiva con v2 y segunda vez que la brecha de nuevos es de ARRANQUE:** el cociente de nuevos fue 0.953 al día 14 y **0.991 al cierre**. Entró 1.3% menos saldo del esperado (tasa realizada 20.26% contra 20.52%) y el activado por sol que entró cerró +0.4% contra la curva (−7.9% al 14). El 8-oct (S/344k contra S/572k) no se recuperó pero quedó diluido. Stock 0.955, corr. 0.997. | **CERRADA 2026-11-09** (el cierre se midió el 9-nov, con las fotos de octubre completas). Meta v2 fijada el 1-oct (`datos_tarea25/meta_v2_202610.csv`): stock S/4,345,408 + nuevos S/14,964,087. Real `tarea25_real_v2.sql` (fechas de octubre) + `seguimiento_v2.py 202610 ... 31`; log `datos_tarea25/seguimiento_v2_202610_d31.log`. Artifact [📍 Meta de octubre](https://claude.ai/artifact/XmZjaoCMUhjBN84W31ZJuV) cerrado al 31. |
 
-> **Octubre 2026 — EN CURSO. Seguimiento al 14-oct** (último día completo al 15-oct; primera corrida del mes,
-> medida el 15-oct; `tarea25_real_v2.sql` + `seguimiento_v2.py 202610 ... 14`, log en
-> `datos_tarea25/seguimiento_v2_202610_d14.log`). Meta S/19,309,495 (v2, fijada el 1-oct). Real **S/8,844,909
-> contra S/9,242,644 de la trayectoria: 0.957 (−4.3%)**; stock 0.963, nuevos 0.953; correlación de incrementos
-> diarios 0.972 (stock 0.997, nuevos 0.943). Septiembre a la misma fecha iba en 0.929. Recupero: S/1,377,476
-> contra S/1,621,147, **0.850 (−15.0%)**; stock **0.788**, nuevos 0.894. La brecha de nuevos **no es de volumen**:
-> entró S/7,627,457 contra S/7,368,990 esperados (+3.5%; −1.3% contra la tasa anclada histórica de los mismos días
-> 2-14, 21.53%), y al 15-oct, +4.1%. Es de velocidad: activado por sol que entró 0.687 contra 0.746 (−7.9%),
-> el mismo arranque que septiembre (−10.0% al 14, −1.2% al cierre). El día que más pesa es el **8-oct** (S/344k
-> contra S/572k esperados; el cociente pasó de 0.977 a 0.943). **El recupero de antiguos repite septiembre** (0.788
-> contra 0.761 al 14-sep y −25.9% al cierre): dos meses seguidos. Publicado en
-> [📍 Meta de octubre](https://claude.ai/artifact/XmZjaoCMUhjBN84W31ZJuV) (`armar_meta_octubre.py <día>`).
+> **Noviembre 2026 — EN CURSO. Meta fijada el 9-nov con los insumos del 1-nov** (patrón «como el día 1»;
+> `tarea25_insumos_noviembre.sql` + `meta_v2.py 202611`): capital asegurado **S/17,084,804** (stock S/3,391,839 +
+> nuevos S/13,692,965; tasa anclada 20.33%, ventana [202510, 202609]) y recupero **S/3,210,129** (stock S/781,444 +
+> nuevos S/2,428,685). Stock del 1-nov S/5,152,077, del que solo S/28,016 entró en mora ese mismo día (octubre tiene 31
+> días); calendario desde el día 2 S/80,815,678. Control: octubre re-armado con las matrices nuevas da S/19,281,054
+> (−0.15% contra la fijada: re-expresión de Mambu y fecha valor); la serie oficial de octubre no se tocó. **El 1-nov fue
+> domingo y no hubo asignación:** el stock se cuadró contra la del 2-nov (`tarea25_stock_noviembre_vs_asignacion.sql`):
+> 2,499 créditos compartidos con el mismo saldo; de los que el modelo tiene y la asignación no, 248 pagaron el domingo
+> (S/362k) y 32 pasaron a 31+ días (S/62k); quedan 14 solo en el modelo (S/31k) y 17 solo en la asignación (S/30k). De
+> los 86 con arrastre por DNI, 83 están en ESPECIALIZADA o RECOVERY el 2-nov.
+>
+> **Seguimiento al 8-nov** (último día completo al 9-nov; `tarea25_real_v2.sql` con las fechas de noviembre +
+> `seguimiento_v2.py 202611 ... 8`, log `datos_tarea25/seguimiento_v2_202611_d08.log`): real **S/4,820,404 contra
+> S/5,089,163 de la trayectoria: 0.947 (−5.3%)**; stock **1.036**, nuevos **0.876**; corr. diaria 0.766 (stock 0.712,
+> nuevos 0.974). **El domingo 1-nov hundió el día 1 de antiguos** (0.521: la curva de stock espera un día 1 hábil) y el
+> lunes lo recuperó (0.986 al día 3): eso es lo que baja la correlación, no la forma del resto. La brecha de nuevos es de
+> velocidad, no de volumen: entró S/4,780,281 contra S/4,677,035 esperados (+2.2%; −0.8% contra la tasa anclada
+> histórica de los días 2-8, 20.95%), y el activado por sol que entró va 0.516 contra 0.602 (−14.3%), el mismo arranque
+> lento de septiembre (−10.0% al 14) y octubre (−7.9% al 14), más marcado y con pocos días. Recupero **0.846** (stock
+> 0.916, nuevos 0.788). Publicado en [📍 Meta de noviembre](https://claude.ai/artifact/A2enbKUA7j3AyPmEqsqP1P) (`armar_meta_noviembre.py <día>`).
 >
 > **Septiembre 2026 — META RE-FIJADA el 14-sep con el motor v2 (decisión del usuario): S/17,504,932 en
 > capital asegurado y S/3,338,715 en recupero.** Seguimiento al 14-sep (último día completo al 15-sep;

@@ -1,11 +1,12 @@
 -- =====================================================================
 -- TAREA 25 -- REAL v2 POR DIA DE UN MES EN CURSO, para seguir la meta v2 (los
--- dos enfoques). Armada para OCTUBRE 2026. Salida para
---   python seguimiento_v2.py 202610 datos_tarea25/insumos_octubre.csv \
---          datos_tarea25/real_v2_octubre.csv <ultimo dia completo>
+-- dos enfoques). Armada para OCTUBRE 2026; corrida a NOVIEMBRE 2026 el 2026-11-09
+-- (octubre cerro con esta misma query, con las fechas de octubre, ese mismo dia). Salida para
+--   python seguimiento_v2.py 202611 datos_tarea25/insumos_noviembre.csv \
+--          datos_tarea25/real_v2_noviembre.csv <ultimo dia completo>
 --
 -- Copia de los bloques 'real' y 'real_pob' de tarea24_v2_septiembre.sql, sin los
--- insumos (salen de tarea25_insumos_octubre.sql) y solo con la definicion v2.
+-- insumos (salen de tarea25_insumos_noviembre.sql) y solo con la definicion v2.
 -- Mismo universo que la meta:
 --   stock  = dias_atraso_cuota 1-30 el DIA 1 del mes, saldo de la ultima foto del
 --            mes anterior > 0, status ACTIVE/COMPLETED. d1 = entro en mora ese
@@ -15,7 +16,7 @@
 --            saldo de entrada = el del dia anterior.
 -- Marcados, no filtrados: arrastre (DNI con otro credito > 30 dias: el dia 1 para
 -- el stock, el dia de entrada para nuevos) y reeng (flg_last_loan_in_chain = 0
--- hoy). La meta de octubre INCLUYE los reenganches (motor_v2.REENG): el
+-- hoy). La meta de noviembre INCLUYE los reenganches (motor_v2.REENG): el
 -- seguimiento los suma. El salto de saldo del reenganche (desde f_cierre, primer
 -- dia REFINANCED) no cuenta como pago.
 --
@@ -26,9 +27,9 @@
 -- Trae todos los dias con foto; el corte al ultimo dia completo (el penultimo:
 -- la foto del dia en curso esta incompleta) lo hace seguimiento_v2.py.
 --
--- PARA OTRO MES: correr un mes todas las fechas -- '20260901' y '20261031'
--- (fotos), '202609' (mes del ancla) y '202610' (mes en curso), y las date
--- '2026-09-01', '2026-10-01' y '2026-10-31'.
+-- PARA OTRO MES: correr un mes todas las fechas -- '20261001' y '20261130'
+-- (fotos), '202610' (mes del ancla) y '202611' (mes en curso), y las date
+-- '2026-10-01', '2026-11-01' y '2026-11-30'.
 -- VALIDADA 2026-09-13 corriendola con las fechas de SEPTIEMBRE contra los bloques
 -- 'real' y 'real_pob' v2 de datos_tarea24/v2_septiembre.csv.
 -- =====================================================================
@@ -47,7 +48,7 @@ with loan_chain as (
   select _datos_adicionales_loan_accounts_id_ihfintech as id_loan, min(fechaproceso) as f_cierre
   from dts_mambu_loans_hist
   where accountsubstate in ('REFINANCED', 'RESCHEDULED')
-    and fechaproceso >= '20260901'
+    and fechaproceso >= '20261001'
   group by 1
 )
 , mambu_dedup as (
@@ -59,7 +60,7 @@ with loan_chain as (
       order by (case when a.balances_principalbalance <> 0 then 0 else 1 end),
                a.lastmodifieddate desc, a.id desc) as rn_dedup
   from dts_mambu_loans_hist a
-  where a.fechaproceso between '20260901' and '20261031'
+  where a.fechaproceso between '20261001' and '20261130'
 )
 , fotos as (
   select d.id_loan, d.fechaproceso, substr(d.fechaproceso,1,6) as periodo
@@ -76,7 +77,7 @@ with loan_chain as (
   select id_loan, saldo, amountfinanced, status, reeng from (
     select id_loan, saldo, amountfinanced, status, reeng
     , row_number() over (partition by id_loan order by fechaproceso desc) as rn
-    from fotos where periodo = '202609'
+    from fotos where periodo = '202610'
   ) where rn = 1 and saldo > 0
 )
 , dac as (
@@ -85,15 +86,15 @@ with loan_chain as (
   from dts_cobranza_creditos_calendario_diario c
   join prestamos p on p.id_loan = c.id_ihfintech_loan
   where p.status in ('ACTIVE','COMPLETED')
-    and c.fecha_calendario between date '2026-09-01' and date '2026-10-31'
+    and c.fecha_calendario between date '2026-10-01' and date '2026-11-30'
 )
 , dac_d1 as (
-  select id_loan, mora, dni from dac where fecha = date '2026-10-01'
+  select id_loan, mora, dni from dac where fecha = date '2026-11-01'
 )
 , dni_mora30 as (
   select distinct c.fecha_calendario as fecha, c.dni
   from dts_cobranza_creditos_calendario_diario c
-  where c.fecha_calendario between date '2026-10-01' and date '2026-10-31'
+  where c.fecha_calendario between date '2026-11-01' and date '2026-11-30'
     and c.dias_atraso_cuota > 30
     and c.dni is not null
 )
@@ -103,7 +104,7 @@ with loan_chain as (
   , case when m.dni is not null then 1 else 0 end as arrastre
   from ancla_final a
   join dac_d1 c on c.id_loan = a.id_loan
-  left join dni_mora30 m on m.fecha = date '2026-10-01' and m.dni = c.dni
+  left join dni_mora30 m on m.fecha = date '2026-11-01' and m.dni = c.dni
   where c.mora between 1 and 30 and a.status in ('ACTIVE','COMPLETED')
 )
 , dac_lag as (
@@ -116,7 +117,7 @@ with loan_chain as (
   select l.id_loan, l.fecha as fecha_entrada, l.dni
   from dac_lag l
   where l.nro_foto > 1 and l.mora_ant = 0 and l.mora = 1
-    and l.fecha between date '2026-10-01' and date '2026-10-31'
+    and l.fecha between date '2026-11-01' and date '2026-11-30'
     and day(l.fecha) >= 2
     and not exists (select 1 from stock_seg s where s.id_loan = l.id_loan)
 )
@@ -134,7 +135,7 @@ with loan_chain as (
   , s.d1, s.arrastre, s.reeng, f.dia
   , case when f.post_refin = 0 and f.saldo_ant > f.saldo then f.saldo_ant - f.saldo else 0 end as rebaje
   from stock_seg s
-  join fotos f on f.id_loan = s.id_loan and f.periodo = '202610'
+  join fotos f on f.id_loan = s.id_loan and f.periodo = '202611'
 
   union all
 
@@ -142,7 +143,7 @@ with loan_chain as (
   , case when f.post_refin = 0 and f.saldo_ant > f.saldo then f.saldo_ant - f.saldo else 0 end
   from entradas_saldo e
   join fotos f on f.id_loan = e.id_loan
-    and f.periodo = '202610' and f.fechaproceso >= date_format(e.fecha_entrada, '%Y%m%d')
+    and f.periodo = '202611' and f.fechaproceso >= date_format(e.fecha_entrada, '%Y%m%d')
 )
 , primer_pago as (
   select componente, id_loan, fecha_entrada, saldo_ref, d1, arrastre, reeng, min(dia) as dia

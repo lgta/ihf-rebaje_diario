@@ -1,15 +1,19 @@
 -- =====================================================================
--- TAREA 25 -- MATRIZ CRUDA DE NUEVOS PARA LA META DE OCTUBRE 2026, activacion
--- Y rebaje en una corrida. Copia de tarea24_v2_matriz_nuevos.sql con las fechas
--- corridas un mes: fotos de Mambu hasta el 1-oct, calendario y entradas hasta el
--- 30-sep. Salida: datos_tarea25/v2_matriz_nuevos.csv; despues, en curvas_v2.py,
--- MN = "datos_tarea25/v2_matriz_nuevos.csv" y FOTOS_NUEVOS_HASTA = "20261001".
+-- TAREA 25 -- MATRIZ CRUDA DE NUEVOS PARA LA META DEL MES, activacion Y rebaje en
+-- una corrida. Copia de tarea24_v2_matriz_nuevos.sql con las fechas corridas.
+-- CICLO MENSUAL (PENDIENTES tarea 25), para la meta de M: fotos de Mambu hasta el
+-- dia 1 de M (mambu_dedup) y dac, dni_mora30 y entradas hasta el ultimo dia de M-1
+-- -- cuatro fechas. Salida: datos_tarea25/v2_matriz_nuevos_<M>.csv; despues, en
+-- curvas_v2.py, MN = esa ruta y FOTOS_NUEVOS_HASTA = "<M>01".
+--   2026-10-01: fotos hasta el 1-oct, entradas hasta el 30-sep -> v2_matriz_nuevos.csv
+--               (la de la meta de octubre; se conserva).
+--   2026-11-09: fotos hasta el 1-nov, entradas hasta el 31-oct -> v2_matriz_nuevos_202611.csv
+--               (la de la meta de noviembre, ventana [202510, 202609]).
 --
--- CORRER EL 2-OCT O DESPUES. La ventana de la meta de octubre es [202509, 202608]
--- (motor_v2.ventana_meta): la ultima cohorte entra el 31-ago y necesita 31 dias de
--- seguimiento, o sea fotos hasta el 1-oct -- que recien esta completa el 2-oct
--- (la foto del dia en curso esta incompleta). motor_v2.curvas se niega a calibrar
--- si la matriz no llega (probado con la de tarea 24).
+-- CORRER EL DIA 2 DE M O DESPUES. La ultima cohorte de la ventana entra el ultimo dia
+-- de M-2 y necesita 31 dias de seguimiento, o sea fotos hasta el 1 de M -- que recien
+-- esta completa el dia 2 (la foto del dia en curso esta incompleta). motor_v2.curvas
+-- se niega a calibrar si la matriz no llega (probado con la de tarea 24).
 --
 -- Grano minimo (sin cambios respecto de tarea 24):
 --
@@ -31,10 +35,10 @@
 -- los INCLUYE (motor_v2.REENG = True). El salto de saldo del dia del reenganche
 -- (f_cierre, primer dia REFINANCED) no cuenta como pago.
 --
--- VENTANA: entradas 20250101-20260930 (la historia completa, para poder correr
+-- VENTANA: entradas 20250101-20261031 (la historia completa, para poder correr
 -- el backtest de 8 meses con la misma matriz).
---   OJO: las entradas de SEPTIEMBRE 2026 tienen el seguimiento TRUNCADO al 1-oct.
---   Sirven para el real dentro del mes y NO para calibrar.
+--   OJO: las entradas del ULTIMO mes (M-1, hoy OCTUBRE 2026) tienen el seguimiento
+--   TRUNCADO al dia 1 de M. Sirven para el real dentro del mes y NO para calibrar.
 -- =====================================================================
 with loan_chain as (
   select id_ihfintech_loan, max(flg_last_loan_in_chain) as last_in_chain
@@ -63,7 +67,7 @@ with loan_chain as (
       order by (case when a.balances_principalbalance <> 0 then 0 else 1 end),
                a.lastmodifieddate desc, a.id desc) as rn_dedup
   from dts_mambu_loans_hist a
-  where a.fechaproceso between '20241225' and '20261001'
+  where a.fechaproceso between '20241225' and '20261101'
 )
 , fotos as (
   select d.id_loan, d.fechaproceso, d.saldo, p.amountfinanced, p.reeng
@@ -79,7 +83,7 @@ with loan_chain as (
   , coalesce(c.dias_atraso_cuota, 0) as mora, c.dni
   from dts_cobranza_creditos_calendario_diario c
   join prestamos p on p.id_loan = c.id_ihfintech_loan
-  where c.fecha_calendario between date '2024-12-01' and date '2026-09-30'
+  where c.fecha_calendario between date '2024-12-01' and date '2026-10-31'
 )
 , dac_lag as (
   select id_loan, fecha, mora, dni
@@ -104,7 +108,7 @@ with loan_chain as (
 , dni_mora30 as (
   select distinct c.fecha_calendario as fecha, c.dni
   from dts_cobranza_creditos_calendario_diario c
-  where c.fecha_calendario between date '2025-01-01' and date '2026-09-30'
+  where c.fecha_calendario between date '2025-01-01' and date '2026-10-31'
     and c.dias_atraso_cuota > 30
     and c.dni is not null
 )
@@ -112,7 +116,7 @@ with loan_chain as (
   select id_loan, fecha as fecha_entrada, dni
   from dac_lag
   where nro_foto > 1 and mora_ant = 0 and mora = 1
-    and fecha between date '2025-01-01' and date '2026-09-30'
+    and fecha between date '2025-01-01' and date '2026-10-31'
 )
 , entradas_saldo as (
   select e.id_loan, e.fecha_entrada, f.reeng

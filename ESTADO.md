@@ -6,13 +6,57 @@
 > `DECISIONES.md`. **`plan_analisis.md` cubre solo hasta julio 2026** — desde agosto el
 > historial cronológico vive en los bloques fechados de este archivo, no allá.
 
-Última actualización: 2026-10-16 (sesión del 15-oct: primer seguimiento de octubre al 14-oct, 0.957 de la trayectoria; artifact nuevo «Meta de octubre»; lista de pendientes por revisar y por definir). Antes, 2026-10-03 (contexto de la sesión del 1-oct: cierre de septiembre, meta de octubre fijada el día 1, tarea 27 definida). Antes, 2026-09-15 (tarea 26: el riesgo de cobranza corta el rebaje, evaluado sin tocar el modelo; artifact nuevo «Meta de septiembre»). Antes, 2026-09-14: meta de septiembre re-fijada con v2 por decisión del usuario.
+Última actualización: 2026-11-09 (octubre CERRADO: alfa +1.7%, recupero +9.2%; META DE NOVIEMBRE fijada con los insumos del 1-nov: S/17,084,804 / S/3,210,129, seguimiento al 8-nov 0.947; artifact nuevo «Meta de noviembre», el de octubre cerrado al 31). Antes, 2026-10-16 (sesión del 15-oct: primer seguimiento de octubre al 14-oct, 0.957; artifact «Meta de octubre»). Antes, 2026-10-03 (contexto de la sesión del 1-oct: cierre de septiembre, meta de octubre fijada el día 1, tarea 27 definida). Antes, 2026-09-15 (tarea 26: el riesgo de cobranza corta el rebaje, evaluado sin tocar el modelo; artifact nuevo «Meta de septiembre»). Antes, 2026-09-14: meta de septiembre re-fijada con v2 por decisión del usuario.
 
 > **PARA ARRANCAR UNA SESIÓN NUEVA:** el prompt de handoff vigente es
-> [`prompt_handoff_2026-10-16.txt`](prompt_handoff_2026-10-16.txt) — reemplaza al del 2026-10-03. Después:
-> el bloque "2026-10-15" (con la lista de lo pendiente de revisar y de definir) + "La meta vigente", y
-> `PENDIENTES.md` **tarea 25** (ciclo de octubre: seguimiento diario y artifact), **tarea 27** (seguimiento de la
-> base real, sin construir), **tarea 26** (decisión pendiente) y **tareas 19, 20, 21 y 23**.
+> [`prompt_handoff_2026-11-09.txt`](prompt_handoff_2026-11-09.txt) — reemplaza al del 2026-10-16. Después:
+> el bloque "2026-11-09" (con la lista de lo pendiente de revisar y de definir) + "La meta vigente", y
+> `PENDIENTES.md` **tarea 25** (ciclo de noviembre: seguimiento diario y artifact; la plantilla del ciclo mensual),
+> **tarea 27** (seguimiento de la base real, sin construir), **tarea 26** (decisión pendiente) y **tareas 19, 20, 21 y 23**.
+>
+> **Desde el 2026-11-06 este proyecto tiene un frente que lo unifica:** `C:\repos\modelo_cobranzas` (datamart de
+> cobranzas gobernado, junto con gestiones_cobranzas). El ciclo mensual de la meta sigue corriendo acá hasta que el
+> motor pase al datamart (fase 2 de su roadmap); leer su `CLAUDE.md` y `docs/RETOMAR.md` antes de cambios de fondo.
+
+> **2026-11-09 — OCTUBRE CERRADO Y META DE NOVIEMBRE FIJADA (con los insumos del 1-nov).**
+>
+> **Octubre cerró** contra la meta v2 del 1-oct: capital asegurado **+1.7%** (meta S/19,309,495, real S/18,981,532;
+> stock +4.7%, nuevos +0.9%; corr. 0.962) y recupero **+9.2%** (S/3,765,371 contra S/3,447,496; stock **+22.4%**,
+> nuevos +4.7%). La brecha de nuevos volvió a ser de arranque (0.953 al 14 → 0.991 al cierre; volumen −1.3%,
+> conversión +0.4%). **El recupero de antiguos quedó 18.3% abajo por segundo mes seguido** (septiembre −25.9%): es la
+> pregunta abierta, a explicar con la gestión, no a ajustar. Detalle en `SEGUIMIENTO.md`; artifact
+> [📍 Meta de octubre](https://claude.ai/artifact/XmZjaoCMUhjBN84W31ZJuV) cerrado al 31.
+>
+> **Noviembre, meta v2: S/17,084,804 de capital asegurado** (stock S/3,391,839 + nuevos S/13,692,965; tasa anclada
+> 20.33%) **y S/3,210,129 de recupero** (stock S/781,444 + nuevos S/2,428,685). Se calculó el 9-nov (no hubo sesión el
+> 1-nov) con los insumos tal como se leían el 1-nov (`tarea25_insumos_noviembre.sql`, patrón «como el día 1») y las
+> matrices extendidas: `tarea25_matriz_nuevos.sql` (fotos al 1-nov → `datos_tarea25/v2_matriz_nuevos_202611.csv`) y
+> `tarea25_calendario_tasa.sql` (completa hasta 202610 → `v2_calendario_tasa_202611.csv`); en `curvas_v2.py`, `MN`/`CT`
+> a las `_202611`, `FOTOS_NUEVOS_HASTA = "20261101"`, `CALENDARIO_HASTA = "202610"`; las de octubre se conservan.
+> Control: octubre re-armado con las matrices nuevas da S/19,281,054 (−0.15%; re-expresión de Mambu y fecha valor), la
+> serie oficial de octubre no se tocó. El 1-nov fue domingo (sin asignación): el stock se cuadró contra la asignación
+> del 2-nov y cierra (2,499 compartidos; 248 pagaron el domingo, 32 pasaron a 31+; 14 contra 17 sin explicar; 83 de los
+> 86 con arrastre están en ESPECIALIZADA o RECOVERY). **Seguimiento al 8-nov: 0.947** (stock 1.036, nuevos 0.876; el
+> domingo 1-nov hundió el día 1 de antiguos y el lunes lo recuperó; la brecha de nuevos es de velocidad, −14.3%, con
+> volumen +2.2%); recupero 0.846. Artifact nuevo [📍 Meta de noviembre](https://claude.ai/artifact/A2enbKUA7j3AyPmEqsqP1P) (privado), fuente
+> `meta_noviembre.html` + `armar_meta_noviembre.py <día>`.
+>
+> **PENDIENTE DE REVISAR (trabajo técnico, sin decisión del usuario):**
+> 1. Refrescar el seguimiento y el artifact de noviembre al último día completo (comandos en `PENDIENTES.md` tarea 25).
+> 2. **Recupero de antiguos ~20% abajo dos meses seguidos** (septiembre −25.9%, octubre −18.3%): explicarlo con datos
+>    (¿menos soles por pago, más pagos parciales, mix de tramo?). No ajustar el modelo (principio de interpretación).
+> 3. **La curva de stock no conoce un día 1 domingo** (1-nov: 0.521 el día 1, recuperado el lunes). Si se repite en un
+>    mes con día 1 no hábil, evaluar un factor de día de semana para el día 1 del stock; hoy es solo una lectura.
+> 4. El 8-oct (S/344k contra S/572k) no se explicó y quedó diluido al cierre. Baja prioridad.
+> 5. **Diciembre, el 2-dic o después:** la plantilla del ciclo está en `PENDIENTES.md` tarea 25 (bloque 2026-11-09).
+>
+> **PENDIENTE DE DEFINIR (decisiones del usuario):**
+> 1. **Tarea 27** (seguimiento de la base real): ¿se construye? Propuesta el 1-oct, re-ofrecida el 15-oct y el 9-nov.
+> 2. **Tarea 26**, riesgo de gestión: ¿evaluar directo con jul-ago 2026 o reconstruir si el negocio da la regla?
+> 3. **949ab3c2** (De asignado a asegurado): feedback de la versión 7 y si se rehace sobre v2; destino de d4140b13 y
+>    f80d3761 (tarea 5).
+> 4. **Compartir** los artifacts Meta de octubre (cerrado) y Meta de noviembre con el equipo (son privados).
+> 5. Siguen abiertas de antes: tareas 15-16, 20, 21, 23.
 
 > **2026-10-15 — PRIMER SEGUIMIENTO DE OCTUBRE Y ARTIFACT [📍 Meta de octubre](https://claude.ai/artifact/XmZjaoCMUhjBN84W31ZJuV).**
 >
@@ -998,11 +1042,20 @@
 > error más alto medido hasta ahora en este enfoque, ver nota de cautela abajo). Fuente:
 > `cierre_julio.sql`.
 
-**Octubre 2026 — META VIGENTE, motor v2 (fijada el 1-oct).** Capital asegurado **S/19,309,495** (stock
+**Noviembre 2026 — META VIGENTE, motor v2 (fijada el 9-nov con los insumos del 1-nov).** Capital asegurado
+**S/17,084,804** (stock S/3,391,839 + nuevos S/13,692,965; tasa anclada 20.33%, ventana [202510, 202609]) y recupero
+oficial **S/3,210,129** (stock S/781,444 + nuevos S/2,428,685). `python meta_v2.py 202611
+datos_tarea25/insumos_noviembre.csv`; serie en `datos_tarea25/meta_v2_202611.csv`. Stock validado contra la asignación
+del 2-nov (el 1-nov fue domingo; `tarea25_stock_noviembre_vs_asignacion.sql`). Seguimiento: `tarea25_real_v2.sql` +
+`seguimiento_v2.py 202611`; al 8-nov, 0.947 (`SEGUIMIENTO.md`; artifact 📍 Meta de noviembre).
+
+**Octubre 2026 — CERRADA el 9-nov: alfa +1.7% (real S/18,981,532), recupero +9.2% (real S/3,447,496). Motor v2
+(fijada el 1-oct).** Capital asegurado **S/19,309,495** (stock
 S/4,345,408 + nuevos S/14,964,087; tasa anclada 20.52%) y recupero oficial **S/3,765,371** (stock S/1,077,159 +
 nuevos S/2,688,213). `python meta_v2.py 202610 datos_tarea25/insumos_octubre.csv`; serie en
 `datos_tarea25/meta_v2_202610.csv`. Stock validado contra la asignación real del 1-oct
-(`tarea25_stock_octubre_vs_asignacion.sql`). Seguimiento: `tarea25_real_v2.sql` + `seguimiento_v2.py 202610`.
+(`tarea25_stock_octubre_vs_asignacion.sql`). Seguimiento: `tarea25_real_v2.sql` (fechas de octubre) +
+`seguimiento_v2.py 202610 ... 31`; cierre en `SEGUIMIENTO.md`.
 
 **Septiembre 2026 — CERRADA el 1-oct: alfa +3.2% (real S/16,962,973), recupero +13.3% (real S/2,945,946).
 Motor v2 (re-fijada el 14-sep, decisión del usuario).** Capital
@@ -1105,7 +1158,8 @@ incluidos** en la calibración (bug 25). Arrastre por DNI fuera, como en la vist
 | Artifact | Estado | Contenido |
 |---|---|---|
 | [🌡️ Riesgo de cobranza en las curvas](https://claude.ai/artifact/B2jGBzDFD5nb5vxTaFBKKt) | ✓ vigente, **nuevo 2026-09-15**, evaluación (tarea 26) | Curvas de rebaje y activación de nuevos y antiguos separadas por el nivel de riesgo del modelo de cobranza, contra la curva de hoy; la separación dentro de banda y tramo, mes a mes, la mezcla por riesgo y cuánto movería la meta. No cambia el modelo. Fuente: `riesgo_cobranza.html` (datos inyectados por `tarea26_riesgo_evaluacion.py`). |
-| [📍 Meta de octubre](https://claude.ai/artifact/XmZjaoCMUhjBN84W31ZJuV) | ✓ vigente, **nuevo 2026-10-15**, se refresca cada día | La meta de octubre fijada el 1-oct con v2 (S/19,309,495 / S/3,765,371): KPIs y control diario contra la trayectoria, la brecha de nuevos en volumen y velocidad, recupero, la cadena de la meta, el cuadre del stock contra la asignación del 1-oct y el cierre de septiembre. Fuente: `meta_octubre.html` + `armar_meta_octubre.py <día>` (la nota de lectura se edita a mano). |
+| [📍 Meta de noviembre](https://claude.ai/artifact/A2enbKUA7j3AyPmEqsqP1P) | ✓ vigente, **nuevo 2026-11-09**, se refresca cada día | La meta de noviembre fijada con los insumos del 1-nov con v2 (S/17,084,804 / S/3,210,129): KPIs y control diario contra la trayectoria, la brecha de nuevos en volumen y velocidad, recupero, la cadena de la meta, el cuadre del stock contra la asignación del 2-nov (el 1-nov fue domingo) y el cierre de octubre. Fuente: `meta_noviembre.html` + `armar_meta_noviembre.py <día>` (la nota de lectura se edita a mano). |
+| [📍 Meta de octubre](https://claude.ai/artifact/XmZjaoCMUhjBN84W31ZJuV) | ✓ cerrado al 31-oct (2026-11-09) | La meta de octubre fijada el 1-oct con v2 (S/19,309,495 / S/3,765,371): KPIs y control diario contra la trayectoria, la brecha de nuevos en volumen y velocidad, recupero, la cadena de la meta, el cuadre del stock contra la asignación del 1-oct y el cierre de septiembre. Fuente: `meta_octubre.html` + `armar_meta_octubre.py <día>` (la nota de lectura se edita a mano). |
 | [📍 Meta de septiembre](https://claude.ai/artifact/NsXqSFvWyeugGi9q95kvGU) | ✓ vigente, **nuevo 2026-09-15**, se refresca cada día | La meta de septiembre re-fijada con v2 (S/17,504,932 / S/3,338,715): KPIs y control diario contra la trayectoria (acumulado, y real ÷ trayectoria por componente con el rango del backtest al día 12), la brecha de nuevos partida en volumen y velocidad, la cadena de la meta (antiguos y nuevos), el puente desde la publicada v1, las tres correcciones de la recalibración con su efecto, el backtest de 8 meses (tasa corregida contra la vieja) y recupero. Fuente: `meta_septiembre.html` + `armar_meta_septiembre.py <día>`. |
 | [Metodología ejecutiva](https://claude.ai/code/artifact/909de8df-443f-4440-b85a-e39af636c8e7) | ✓ vigente | Modelo conceptual, curvas, backtest de junio |
 | [Guía técnica](https://claude.ai/code/artifact/9df13c20-7758-4174-8346-ed6563d25c5d) | ✓ vigente | SQL replicable para Athena |

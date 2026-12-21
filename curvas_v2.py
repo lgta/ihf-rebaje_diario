@@ -33,13 +33,14 @@ import datetime as dt
 # nuevos, hasta que dia llegan sus fotos: una cohorte necesita 31 dias de seguimiento, y
 # `motor_v2.curvas` se niega a calibrar una ventana que la matriz no cubre.
 MS = "datos_tarea24/v2_matriz_stock.csv"
-MN = "datos_tarea25/v2_matriz_nuevos.csv"
-FOTOS_NUEVOS_HASTA = "20261001"
+MN = "datos_tarea25/v2_matriz_nuevos_202611.csv"
+FOTOS_NUEVOS_HASTA = "20261101"
 # Calendario y tasa con el saldo anclado (tarea25_calendario_tasa.sql). Completa hasta
-# CALENDARIO_HASTA; trae ademas 202609 PARCIAL (entradas hasta el 12-sep) para validar
-# septiembre, y `tasa` se niega a calibrar con un periodo posterior a CALENDARIO_HASTA.
-CT = "datos_tarea25/v2_calendario_tasa.csv"
-CALENDARIO_HASTA = "202608"
+# CALENDARIO_HASTA, y `tasa` se niega a calibrar con un periodo posterior. Las matrices de la
+# meta de octubre (v2_matriz_nuevos.csv, fotos al 1-oct; v2_calendario_tasa.csv, hasta 202608 +
+# 202609 parcial) se conservan como registro; las _202611 son las de noviembre (2026-11-09).
+CT = "datos_tarea25/v2_calendario_tasa_202611.csv"
+CALENDARIO_HASTA = "202610"
 
 # Tramo propio de la cohorte que entra en mora el dia 1 (stock v2, variante S1).
 TRAMO_D1 = "a0. entra el dia 1"

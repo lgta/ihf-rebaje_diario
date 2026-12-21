@@ -1793,6 +1793,38 @@ lo pedía; no se miró); (b) el 8-oct (S/344k asegurado contra S/572k esperados)
 Mambu todavía no registró (se re-expresa −0.3% a −0.8%), o un tema de datos? Re-medir y, si se sostiene,
 mirarlo por banda/tramo.
 
+**HECHO 2026-11-09: OCTUBRE CERRADO Y META DE NOVIEMBRE FIJADA.** Octubre: alfa **+1.7%** (real S/18,981,532; stock
++4.7%, nuevos +0.9%; corr. 0.962), recupero **+9.2%** (real S/3,447,496; stock +22.4%). Nuevos cerró en 0.991 (0.953 al
+14): la brecha era de arranque; volumen −1.3%, conversión +0.4%. Recupero de antiguos 0.817: segundo mes seguido.
+`SEGUIMIENTO.md`; artifact de octubre cerrado al 31. **Noviembre: S/17,084,804 / S/3,210,129** (tasa anclada 20.33%,
+ventana [202510, 202609]); seguimiento al 8-nov 0.947 (stock 1.036, nuevos 0.876). Artifact
+[📍 Meta de noviembre](https://claude.ai/artifact/A2enbKUA7j3AyPmEqsqP1P) (privado), `meta_noviembre.html` + `armar_meta_noviembre.py`. **El ciclo se corrió
+así, todo el 9-nov con las fotos del 1-nov completas — es la plantilla para diciembre** (correr un mes las fechas de los
+`.sql`; las salidas nuevas llevan sufijo de periodo y las anteriores se conservan como registro):
+```
+bash scripts/run_athena.sh tarea25_real_v2.sql > datos_tarea25/real_v2_octubre.csv      # fechas de octubre: cierre
+python seguimiento_v2.py 202610 datos_tarea25/insumos_octubre.csv datos_tarea25/real_v2_octubre.csv 31
+python armar_meta_octubre.py 31                                           # + nota de cierre a mano, republicar con url=
+bash scripts/run_athena.sh tarea25_calendario_tasa.sql > datos_tarea25/v2_calendario_tasa_202611.csv   # hasta 202610
+bash scripts/run_athena.sh tarea25_matriz_nuevos.sql   > datos_tarea25/v2_matriz_nuevos_202611.csv     # fotos al 1-nov
+# curvas_v2.py: MN y CT a las _202611, FOTOS_NUEVOS_HASTA = "20261101", CALENDARIO_HASTA = "202610"
+bash scripts/run_athena.sh tarea25_insumos_noviembre.sql > datos_tarea25/insumos_noviembre.csv
+bash scripts/run_athena.sh tarea25_stock_noviembre_vs_asignacion.sql > datos_tarea25/stock_noviembre_vs_asignacion.csv
+python meta_v2.py 202611 datos_tarea25/insumos_noviembre.csv                             # -> meta_v2_202611.csv
+bash scripts/run_athena.sh tarea25_real_v2.sql > datos_tarea25/real_v2_noviembre.csv    # fechas de noviembre
+python seguimiento_v2.py 202611 datos_tarea25/insumos_noviembre.csv datos_tarea25/real_v2_noviembre.csv 8
+python armar_meta_noviembre.py 8                                          # + nota <!--LECTURA--> a mano, publicar
+```
+**Control antes de fijar:** `meta_v2.py 202610` con las matrices nuevas sobre una COPIA de `insumos_octubre.csv` fuera de
+`datos_tarea25/` (para no pisar `meta_v2_202610.csv`) da S/19,281,054 / S/3,762,900 (−0.15% / −0.07%; tasa 20.48%
+contra 20.52%): re-expresión de Mambu y fecha valor (bug 26). **Cuadre del stock:** el 1-nov fue domingo y no hubo
+asignación; contra la del 2-nov (cuando nadie entra en mora, porque ninguna cuota vence domingo) hay 2,499 compartidos
+con el mismo saldo, 248 que pagaron el domingo (S/362k), 32 que pasaron a 31+ (S/62k) y 14 / 17 sin explicar (S/31k /
+S/30k); 83 de los 86 con arrastre por DNI están en ESPECIALIZADA o RECOVERY. Eso cierra el punto (a) de «quedó sin
+revisar»; el (b), el 8-oct, no se explicó y quedó diluido al cierre. **Lectura nueva:** la curva de stock no conoce un
+día 1 domingo (0.521 el 1-nov, recuperado el lunes). **Cada día de noviembre:** las tres últimas líneas del bloque con el
+último día completo.
+
 Texto original del ciclo — **Desde el 2-oct** (la foto del día en curso está incompleta, y el stock v2 se lee de la fila del 1-oct):
 1. **Matriz de nuevos:** `bash scripts/run_athena.sh tarea25_matriz_nuevos.sql > datos_tarea25/v2_matriz_nuevos.csv`
    (ya escrita: fotos hasta el 1-oct, entradas hasta el 30-sep; las de septiembre quedan truncadas y no
