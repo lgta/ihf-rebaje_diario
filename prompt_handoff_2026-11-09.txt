@@ -1,0 +1,128 @@
+PROMPT DE HANDOFF — proyecto REBAJE_DIARIO (meta de recupero, cobranza temprana OKA)
+Escrito 2026-11-09. Reemplaza a prompt_handoff_2026-10-16.txt.
+Novedades: OCTUBRE CERRADO (alfa +1.7%, recupero +9.2%), META DE NOVIEMBRE FIJADA con los insumos del 1-nov
+(S/17,084,804 / S/3,210,129), seguimiento al 8-nov (0.947), artifact nuevo «Meta de noviembre», el de octubre cerrado
+al 31, y la PLANTILLA DEL CICLO MENSUAL escrita en PENDIENTES tarea 25.
+
+====================================================================
+CONTEXTO NUEVO — leer primero
+====================================================================
+Desde el 2026-11-06 existe C:\repos\modelo_cobranzas: el frente que unifica este repo y gestiones_cobranzas en un
+datamart de cobranzas gobernado (Glue + Delta + Athena + PBI). Este repo SIGUE EN PRODUCCIÓN: el ciclo mensual de la
+meta se corre acá hasta que el motor pase al datamart (fase 2 de su roadmap). Antes de cambios de fondo, leer
+modelo_cobranzas/CLAUDE.md y docs/RETOMAR.md. Las definiciones de negocio ya decididas acá (v2, tasa anclada,
+reenganches incluidos, arrastre fuera) se respetan allá: el datamart las materializa, no las rediscute.
+
+====================================================================
+ORDEN DE LECTURA — y nada más
+====================================================================
+1. CLAUDE.md          — reglas de datos y los 4 principios. Sin cambios.
+2. ESTADO.md          — el bloque "2026-11-09" (con las dos listas de pendientes) + "La meta vigente".
+3. PENDIENTES.md      — TAREA 25, bloque "HECHO 2026-11-09": los comandos del ciclo (plantilla para diciembre) y los
+                        tres del seguimiento diario. Después TAREA 27 (sin construir), TAREA 26, y 19, 20, 21, 23.
+4. Solo si hace falta: SEGUIMIENTO.md (noviembre al 8, cierre de octubre), FUENTES_DATOS.md, DECISIONES.md, BUGS.md.
+
+====================================================================
+DÓNDE ESTÁ EL PROYECTO
+====================================================================
+NOVIEMBRE — META FIJADA EL 9-NOV CON LOS INSUMOS DEL 1-NOV (motor v2), vigente:
+    capital asegurado  S/17,084,804  (stock S/3,391,839 + nuevos S/13,692,965)
+    recupero oficial   S/3,210,129   (stock S/781,444 + nuevos S/2,428,685)
+    tasa anclada 20.33%, ventana [202510, 202609]. Serie: datos_tarea25/meta_v2_202611.csv
+  - Stock del 1-nov S/5,152,077; solo S/28,016 entró ese mismo día (octubre tiene 31 días).
+  - El 1-nov fue DOMINGO: no hubo asignación. Cuadre contra la del 2-nov: 2,499 compartidos con el mismo saldo; 248
+    pagaron el domingo, 32 pasaron a 31+, 14 / 17 sin explicar; 83 de 86 con arrastre están en ESPECIALIZADA/RECOVERY.
+  - Control: octubre re-armado con las matrices nuevas da S/19,281,054 (-0.15%): re-expresión Mambu + fecha valor.
+
+SEGUIMIENTO AL 8-NOV (medido el 9; real/trayectoria):
+    capital asegurado  S/4,820,404 / S/5,089,163 = 0.947 (-5.3%)  stock 1.036, nuevos 0.876, corr 0.766
+    recupero oficial   S/736,029 / S/869,675     = 0.846 (-15.4%) stock 0.916, nuevos 0.788
+  - El domingo 1-nov hundió el día 1 de antiguos (0.521); el lunes lo recuperó (0.986 al día 3). Es lo que baja la
+    correlación. La curva de stock no conoce un día 1 no hábil.
+  - Nuevos: volumen +2.2%, velocidad -14.3% (0.516 vs 0.602 por sol que entró). Mismo arranque lento que sep y oct,
+    que cerraron en línea (0.973 y 0.991); esta vez más marcado y con pocos días.
+  Artifact: https://claude.ai/artifact/A2enbKUA7j3AyPmEqsqP1P (privado). Log: datos_tarea25/seguimiento_v2_202611_d08.log
+
+OCTUBRE CERRADO contra la meta v2 del 1-oct: alfa +1.7% (S/19,309,495 vs S/18,981,532; stock +4.7%, nuevos +0.9%),
+recupero +9.2% (stock +22.4%). Nuevos 0.953 al 14 -> 0.991 al cierre (arranque, como septiembre). Recupero de antiguos
+0.817: SEGUNDO mes seguido ~20% abajo. Artifact de octubre cerrado al 31 (misma URL).
+
+Git: el 16-oct quedó sin commitear y se commiteó el 9-nov (883a318). Lo del 9-nov (ciclo de noviembre) lo
+commitea el usuario cuando lo pida.
+
+====================================================================
+CICLO DIARIO DE NOVIEMBRE (3 comandos; último día completo = el penúltimo)
+====================================================================
+    bash scripts/run_athena.sh tarea25_real_v2.sql > datos_tarea25/real_v2_noviembre.csv
+    python seguimiento_v2.py 202611 datos_tarea25/insumos_noviembre.csv datos_tarea25/real_v2_noviembre.csv <día>
+    python armar_meta_noviembre.py <día>   # editar a mano la nota <!--LECTURA-->, republicar con url= del artifact
+
+CICLO MENSUAL (diciembre, el 2-dic o después): la plantilla completa, en orden, está en PENDIENTES tarea 25,
+bloque "HECHO 2026-11-09". Resumen: correr un mes las fechas de tarea25_calendario_tasa.sql, tarea25_matriz_nuevos.sql,
+tarea25_insumos_noviembre.sql (-> _diciembre), tarea25_stock_noviembre_vs_asignacion.sql (-> _diciembre) y
+tarea25_real_v2.sql; salidas con sufijo _202612; actualizar curvas_v2.MN/CT/FOTOS_NUEVOS_HASTA/CALENDARIO_HASTA;
+control de noviembre sobre una COPIA de los insumos; meta_v2.py 202612; cerrar noviembre en SEGUIMIENTO.md;
+clonar armar_meta_noviembre.py / meta_noviembre.html.
+
+====================================================================
+PENDIENTE DE REVISAR (técnico)
+====================================================================
+1. Refrescar seguimiento y artifact de noviembre al último día completo.
+2. Recupero de antiguos ~20% abajo dos meses seguidos (sep -25.9%, oct -18.3%): explicarlo con datos (¿menos soles por
+   pago, más parciales, mix de tramo?). No ajustar el modelo (principio de interpretación del error).
+3. Día 1 domingo: si se repite en un mes con día 1 no hábil, evaluar factor de día de semana para el día 1 del stock.
+4. El 8-oct (S/344k vs S/572k) no se explicó; quedó diluido. Baja prioridad.
+
+====================================================================
+PENDIENTE DE DEFINIR (decisiones del usuario — preguntar, no asumir)
+====================================================================
+1. TAREA 27 (seguimiento de la base real): ¿se construye? Propuesta el 1-oct, re-ofrecida el 15-oct y el 9-nov.
+2. TAREA 26, riesgo de gestión: ¿evaluar directo con jul-ago 2026 o reconstruir si el negocio da la regla?
+3. 949ab3c2: feedback de la versión 7 y si se rehace sobre v2; destino de d4140b13 y f80d3761.
+4. Compartir los artifacts Meta de octubre (cerrado) y Meta de noviembre con el equipo (privados; desde Share).
+5. Abiertas de antes: tareas 15-16, 20, 21, 23.
+
+====================================================================
+TRAMPAS (las nuevas primero)
+====================================================================
+- dts_asignaciones_gestiones_cobranza.fecha_base es DATE desde el 2026-10-06: comparar con date '2026-11-02', no con
+  '2026-11-02' (varchar). La query de octubre del cuadre ya no corre tal cual.
+- Si el día 1 cae domingo no hay asignación: cuadrar contra la del lunes (nadie entra en mora un lunes) y explicar
+  la diferencia con la mora del día 2 (estado_d2 en tarea25_stock_noviembre_vs_asignacion.sql).
+- Las matrices de cada mes llevan sufijo de periodo (v2_matriz_nuevos_202611.csv, v2_calendario_tasa_202611.csv) y
+  las del mes anterior se conservan: curvas_v2.MN / CT apuntan a las vigentes.
+- CORRER UN CONTROL PISA LAS SERIES OFICIALES: meta_v2.py escribe meta_v2_<periodo>.csv junto a los insumos. Para el
+  control de un mes ya fijado, copiar sus insumos a otra carpeta y correr ahí.
+- La consola de Windows es cp1252: para imprimir texto con "−" o "→" desde Python, PYTHONIOENCODING=utf-8.
+- El armador del artifact (armar_meta_<mes>.py) solo inyecta datos: la NOTA DE LECTURA (<!--LECTURA-->) se escribe a
+  mano cada vez. seguimiento_v2.py escribe seguimiento_v2_<periodo>.csv: correrlo a otro día lo pisa (es local).
+- Viejas que siguen: fecha valor (bug 26); la vista referenciada más de ~2 veces agota recursos (bug 27); tipo_mora en
+  minúscula (bug 24); WHERE antes del window (bug 4); information_schema.columns falla en esta base; ninguna cuota vence
+  domingo y por eso nadie entra en mora un lunes; Mambu se re-expresa -0.3% a -0.8% para días pasados; la foto del día
+  en curso está incompleta (último día completo = el penúltimo); tasa anclada (~20.5%) ≠ tasa medida (~23.4%);
+  ventana de la META = [M-13, M-2], la del BACKTEST = [M-12, M-1].
+
+====================================================================
+ARCHIVOS CLAVE
+====================================================================
+motor_v2.py, meta_v2.py, curvas_v2.py                      motor adoptado, meta del mes, matrices (rutas vigentes)
+tarea25_calendario_tasa.sql, tarea25_matriz_nuevos.sql     matrices mensuales (fechas corridas cada mes)
+tarea25_insumos_noviembre.sql                              insumos del 1-nov (patrón "como el día 1")
+tarea25_stock_noviembre_vs_asignacion.sql                  stock v2 del día 1 contra la asignación del 2-nov, con estado_d2
+tarea25_real_v2.sql + seguimiento_v2.py 202611             seguimiento de noviembre (fechas de noviembre)
+armar_meta_noviembre.py + meta_noviembre.html              artifact «Meta de noviembre»
+armar_meta_octubre.py + meta_octubre.html                  artifact «Meta de octubre», cerrado al 31
+backtest_tarea25_ancla.py                                  backtest de 8 meses (med/anc/fix/fixt/ctl)
+
+====================================================================
+CONVENCIONES DE TRABAJO
+====================================================================
+- El usuario controla commit y push: solo cuando lo pide. Se pushea a origin (rebaje_diario es viejo).
+- Las decisiones de adopción son suyas: medir y recomendar con el backtest corrido.
+- Cuando pide una evaluación, es una evaluación: no tocar el motor ni las metas.
+- Prefiere FLAG antes que borrar (arrastre por DNI, reenganches).
+- Antes de presentar algo como hallazgo nuevo, buscarlo en BUGS.md y PENDIENTES.md.
+- Artifacts vigentes: A2enbKUA7j3AyPmEqsqP1P (📍 Meta de noviembre, se refresca cada día; PRIVADO),
+  XmZjaoCMUhjBN84W31ZJuV (📍 Meta de octubre, cerrado), NsXqSFvWyeugGi9q95kvGU (📍 Meta de septiembre, cerrado),
+  B2jGBzDFD5nb5vxTaFBKKt (🌡️ Riesgo de cobranza), 949ab3c2, d4140b13, f80d3761. Al publicar, copiar el .html al repo
+  y actualizar ESTADO.md y README.md; para actualizar uno existente, pasar url=.
