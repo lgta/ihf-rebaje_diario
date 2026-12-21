@@ -1,0 +1,58 @@
+HANDOFF 2026-12-21 — META CON LA DEFINICIÓN NUEVA DE ANTIGUO / NUEVO (desde noviembre)
+
+Reemplaza al de 2026-11-09. Leer primero CLAUDE.md, ESTADO.md (bloque 2026-11-09 y "La meta vigente"),
+GLOSARIO.md ("Antiguos / stock" y "Términos de tarea 24"), DECISIONES.md (entradas del 2026-09-13) y
+PENDIENTES.md tarea 25 (plantilla del ciclo mensual).
+
+QUÉ SE DECIDIÓ (2026-12-21)
+- Jeoseanne Arroyo, Data Owner de cobranzas, firmó la definición de antiguo / nuevo:
+    Nuevo   = vencimientos del mes, incluido el vencimiento del último día del mes anterior.
+    Antiguo = los que terminan en mora al cierre del mes anterior.
+  Es la misma que usa el Lambda de asignación de María desde el 28-nov (DIAS_MORA_MES_ANTERIOR).
+  Fuente: C:/repos/modelo_cobranzas/docs/negocio/definiciones.md §"Firmadas por la Data Owner".
+- Luis decidió el mismo día que LA META PASA A ESA DEFINICIÓN y que se recalibre lo que haga falta.
+- Pedido concreto de Luis: ARMAR LA META CON LA DEFINICIÓN NUEVA DESDE NOVIEMBRE 2026 EN ADELANTE, para ver
+  qué tan calibrada queda contra el real.
+- Otras firmas del mismo día que tocan la meta: tramos de atraso oficiales 0 / 1-8 / 9-30 / 31-60 / 61-90 /
+  91-120 / +120 (la meta puede seguir calibrando con 1-8 / 9-15 / 16-30, pero reporta en 1-8 y 9-30); cortes
+  obligatorios de reporte: producto / subproducto, proveedor, antiguo / nuevo y tramo.
+
+LO QUE YA SE SABE (revisión del 21-dic, sin correr nada)
+- La definición nueva es la "v1" de este repo (stock = mora 1-30 al CIERRE del mes anterior; la cohorte que
+  entra en mora el día 1 es nuevo). Es la de las metas hasta septiembre; el 13-sep se pasó a v2 (en mora el
+  día 1) porque cuadraba con vw_seguimiento_diario_cohorte_tramo (+0.5 % contra −23.9 %).
+- motor_v2.py ya soporta definicion="v1" y "v2". Con MODO_D1 = "S2" la cohorte d1 ya se proyecta con la
+  curva de NUEVOS sobre su saldo real y sin tasa, pero se SUMA AL STOCK. Con la definición nueva esa cohorte
+  se reporta en nuevos. El total debería moverse poco; cambia el reparto stock / nuevos y los bordes del
+  universo (quien pagó el último día del mes; quien pasó de 30 a 31 el día 1).
+- Backtest del 13-sep (backtest_tarea24_v1_v2.py, con el motor de entonces): v1 tenía menos error en
+  recupero (8.26 % contra 8.94 %) y más en alfa (4.55 % contra 4.09 %). Hay que re-medirlo con el motor v2
+  actual (arrastre por DNI, tasa anclada, reenganches, ventana [M-13, M-2]).
+- vw_seguimiento_diario_cohorte_tramo todavía usa la regla vieja (antiguo = en mora el día 1): con la
+  definición nueva la meta deja de cuadrar contra ella. Anotarlo; la vista no es de este repo.
+- NO hay meta de diciembre en este repo: el último ciclo es noviembre (9-nov). Noviembre cerró sin anotar
+  el cierre en SEGUIMIENTO.md.
+- Commits del 21-dic: 5efed90 y aafa5cc (el trabajo de noviembre que estaba sin commitear). Sin push.
+
+QUÉ HACER, EN ORDEN (cada número se muestra a Luis antes de seguir)
+1. Cerrar noviembre con la meta OFICIAL vigente (v2, S/17,084,804 / S/3,210,129): real al 30-nov, en
+   SEGUIMIENTO.md y ESTADO.md. Es la referencia para comparar.
+2. Re-armar NOVIEMBRE con la definición nueva "como el día 1" (insumos y matrices tal como se leían el
+   1-nov: tarea25_insumos_noviembre.sql, v2_matriz_nuevos_202611, v2_calendario_tasa_202611), con
+   definicion="v1" y la cohorte d1 en nuevos. Comparar contra el real de noviembre leído con la MISMA
+   definición (tarea25_real_v2.sql con el universo nuevo). Tabla: meta v2 vs meta nueva vs real, alfa y
+   recupero, stock y nuevos por separado, correlación diaria.
+3. DICIEMBRE con la definición nueva "como el día 1" (insumos del 1-dic, matrices _202612 con fotos hasta el
+   1-dic) y seguimiento al último día completo (hoy 21-dic → 20-dic). Artifact "Meta de diciembre" (privado).
+4. Backtest de 8 meses v1 vs v2 con el motor actual, para mostrar cuánto cambia el error por la definición.
+5. ENERO 2027: fijar el 2-ene o después con la definición nueva (plantilla de PENDIENTES tarea 25).
+6. Registrar la decisión en DECISIONES.md (con el porqué: firma de la Data Owner + Lambda desde el 28-nov),
+   GLOSARIO.md ("Antiguos / stock" vuelve a la v1 desde noviembre), ESTADO.md y LINAJE.md si cambia algo.
+
+PRINCIPIOS QUE SIGUEN VALIENDO (CLAUDE.md): no ajustar parámetros ex-post para bajar el error; se corrige
+el universo aunque el error suba; cuadrar el universo contra una fuente formal (ahora: la asignación del
+Lambda desde el 28-nov, tipo_mora con DIAS_MORA_MES_ANTERIOR); la meta oficial de un mes no se cambia a
+mitad de mes sin que Luis lo decida (noviembre y diciembre re-armados son de CALIBRACIÓN, no reemplazan la
+oficial salvo que Luis lo diga).
+
+Git: Luis controla commits y push. Athena: bash scripts/run_athena.sh <archivo.sql>.
