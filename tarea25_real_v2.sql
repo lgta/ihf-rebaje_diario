@@ -2,6 +2,7 @@
 -- TAREA 25 -- REAL v2 POR DIA DE UN MES EN CURSO, para seguir la meta v2 (los
 -- dos enfoques). Armada para OCTUBRE 2026; corrida a NOVIEMBRE 2026 el 2026-11-09
 -- (octubre cerro con esta misma query, con las fechas de octubre, ese mismo dia). Salida para
+-- [2026-12-23: fechas de DICIEMBRE -> datos_tarea28/real_diciembre.csv; noviembre cerro con las suyas]
 --   python seguimiento_v2.py 202611 datos_tarea25/insumos_noviembre.csv \
 --          datos_tarea25/real_v2_noviembre.csv <ultimo dia completo>
 --
@@ -48,7 +49,7 @@ with loan_chain as (
   select _datos_adicionales_loan_accounts_id_ihfintech as id_loan, min(fechaproceso) as f_cierre
   from dts_mambu_loans_hist
   where accountsubstate in ('REFINANCED', 'RESCHEDULED')
-    and fechaproceso >= '20261001'
+    and fechaproceso >= '20261101'
   group by 1
 )
 , mambu_dedup as (
@@ -60,7 +61,7 @@ with loan_chain as (
       order by (case when a.balances_principalbalance <> 0 then 0 else 1 end),
                a.lastmodifieddate desc, a.id desc) as rn_dedup
   from dts_mambu_loans_hist a
-  where a.fechaproceso between '20261001' and '20261130'
+  where a.fechaproceso between '20261101' and '20261231'
 )
 , fotos as (
   select d.id_loan, d.fechaproceso, substr(d.fechaproceso,1,6) as periodo
@@ -77,7 +78,7 @@ with loan_chain as (
   select id_loan, saldo, amountfinanced, status, reeng from (
     select id_loan, saldo, amountfinanced, status, reeng
     , row_number() over (partition by id_loan order by fechaproceso desc) as rn
-    from fotos where periodo = '202610'
+    from fotos where periodo = '202611'
   ) where rn = 1 and saldo > 0
 )
 , dac as (
@@ -86,15 +87,15 @@ with loan_chain as (
   from dts_cobranza_creditos_calendario_diario c
   join prestamos p on p.id_loan = c.id_ihfintech_loan
   where p.status in ('ACTIVE','COMPLETED')
-    and c.fecha_calendario between date '2026-10-01' and date '2026-11-30'
+    and c.fecha_calendario between date '2026-11-01' and date '2026-12-31'
 )
 , dac_d1 as (
-  select id_loan, mora, dni from dac where fecha = date '2026-11-01'
+  select id_loan, mora, dni from dac where fecha = date '2026-12-01'
 )
 , dni_mora30 as (
   select distinct c.fecha_calendario as fecha, c.dni
   from dts_cobranza_creditos_calendario_diario c
-  where c.fecha_calendario between date '2026-11-01' and date '2026-11-30'
+  where c.fecha_calendario between date '2026-12-01' and date '2026-12-31'
     and c.dias_atraso_cuota > 30
     and c.dni is not null
 )
@@ -104,7 +105,7 @@ with loan_chain as (
   , case when m.dni is not null then 1 else 0 end as arrastre
   from ancla_final a
   join dac_d1 c on c.id_loan = a.id_loan
-  left join dni_mora30 m on m.fecha = date '2026-11-01' and m.dni = c.dni
+  left join dni_mora30 m on m.fecha = date '2026-12-01' and m.dni = c.dni
   where c.mora between 1 and 30 and a.status in ('ACTIVE','COMPLETED')
 )
 , dac_lag as (
@@ -117,7 +118,7 @@ with loan_chain as (
   select l.id_loan, l.fecha as fecha_entrada, l.dni
   from dac_lag l
   where l.nro_foto > 1 and l.mora_ant = 0 and l.mora = 1
-    and l.fecha between date '2026-11-01' and date '2026-11-30'
+    and l.fecha between date '2026-12-01' and date '2026-12-31'
     and day(l.fecha) >= 2
     and not exists (select 1 from stock_seg s where s.id_loan = l.id_loan)
 )
@@ -135,7 +136,7 @@ with loan_chain as (
   , s.d1, s.arrastre, s.reeng, f.dia
   , case when f.post_refin = 0 and f.saldo_ant > f.saldo then f.saldo_ant - f.saldo else 0 end as rebaje
   from stock_seg s
-  join fotos f on f.id_loan = s.id_loan and f.periodo = '202611'
+  join fotos f on f.id_loan = s.id_loan and f.periodo = '202612'
 
   union all
 
@@ -143,7 +144,7 @@ with loan_chain as (
   , case when f.post_refin = 0 and f.saldo_ant > f.saldo then f.saldo_ant - f.saldo else 0 end
   from entradas_saldo e
   join fotos f on f.id_loan = e.id_loan
-    and f.periodo = '202611' and f.fechaproceso >= date_format(e.fecha_entrada, '%Y%m%d')
+    and f.periodo = '202612' and f.fechaproceso >= date_format(e.fecha_entrada, '%Y%m%d')
 )
 , primer_pago as (
   select componente, id_loan, fecha_entrada, saldo_ref, d1, arrastre, reeng, min(dia) as dia

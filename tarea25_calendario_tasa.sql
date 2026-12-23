@@ -33,9 +33,9 @@
 --   CONTROL: sumando sobre las columnas nuevas, reproduce tarea24_v2_calendario_tasa
 --   (salvo re-expresion de Mambu).
 --
--- Ventana: periodos 202501-202610 COMPLETOS -- noviembre calibra [202510, 202609]
--- (motor_v2.ventana_meta). Salida: datos_tarea25/v2_calendario_tasa_202611.csv;
--- despues, en curvas_v2.py, CT = esa ruta y CALENDARIO_HASTA = "202610".
+-- Ventana: periodos 202501-202611 COMPLETOS -- diciembre calibra [202511, 202610]
+-- (motor_v2.ventana_meta). Salida: datos_tarea25/v2_calendario_tasa_202612.csv;
+-- despues, en curvas_v2.py, CT = esa ruta y CALENDARIO_HASTA = "202611".
 -- CICLO MENSUAL (PENDIENTES tarea 25), para la meta de M: correr un mes las cinco
 -- fechas de abajo -- dac y dni_mora30 al ULTIMO dia de M-1; mambu_dedup (saldo al
 -- vencimiento) y fechavencimiento al PENULTIMO dia de M-1 (el que vence el ultimo dia
@@ -43,6 +43,7 @@
 -- Historia: 2026-09-13, completa hasta 202608 + 202609 parcial al 12-sep
 -- (datos_tarea25/v2_calendario_tasa.csv, la de la meta de octubre; se conserva);
 -- 2026-11-09, completa hasta 202610 (la de la meta de noviembre).
+-- 2026-12-23, completa hasta 202611 -> v2_calendario_tasa_202612.csv (diciembre).
 -- =====================================================================
 with loan_chain as (
   select id_ihfintech_loan, max(flg_last_loan_in_chain) as last_in_chain
@@ -61,7 +62,7 @@ with loan_chain as (
   from dts_cobranza_creditos_calendario_diario c
   join prestamos p on p.id_loan = c.id_ihfintech_loan
   where p.status in ('ACTIVE','COMPLETED')
-    and c.fecha_calendario between date '2024-12-01' and date '2026-10-31'
+    and c.fecha_calendario between date '2024-12-01' and date '2026-11-30'
 )
 , dac_lag as (
   select id_loan, fecha, mora, dni
@@ -92,7 +93,7 @@ with loan_chain as (
 , dni_mora30 as (
   select distinct c.fecha_calendario as fecha, c.dni
   from dts_cobranza_creditos_calendario_diario c
-  where c.fecha_calendario between date '2025-01-01' and date '2026-10-31'
+  where c.fecha_calendario between date '2025-01-01' and date '2026-11-30'
     and c.dias_atraso_cuota > 30
     and c.dni is not null
 )
@@ -106,7 +107,7 @@ with loan_chain as (
       order by (case when a.balances_principalbalance <> 0 then 0 else 1 end),
                a.lastmodifieddate desc, a.id desc) as rn_dedup
   from dts_mambu_loans_hist a
-  where a.fechaproceso between '20241201' and '20261030'
+  where a.fechaproceso between '20241201' and '20261129'
 )
 , saldo_venc as (
   select id_loan, fechaproceso, saldo
@@ -118,7 +119,7 @@ with loan_chain as (
   select id_loan, substr(fechaproceso, 1, 6) as mes_foto
   , max_by(saldo, fechaproceso) as saldo_ancla
   from mambu_dedup
-  where rn_dedup = 1 and fechaproceso <= '20260930'
+  where rn_dedup = 1 and fechaproceso <= '20261031'
   group by 1, 2
 )
 , calendario_rn as (
@@ -140,7 +141,7 @@ with loan_chain as (
     on f.id_loan = c.id_ihfintech_loan
    and f.fechaproceso = date_format(c.fechavencimiento, '%Y%m%d')
   where c.status in ('ACTIVE','COMPLETED')
-    and c.fechavencimiento between date '2024-12-31' and date '2026-10-30'
+    and c.fechavencimiento between date '2024-12-31' and date '2026-11-29'
 )
 , calendario_anc as (
   select cr.*, an.saldo_ancla

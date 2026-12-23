@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Antiguo y nuevo por vista</title>
+<meta name="claude:search" content="Página de reunión que compara cómo clasifica cada vista de cobranza temprana a los créditos en antiguo o nuevo, cuánto capital cambia de lado cada mes y por qué. Trae el cuadre de noviembre 2026 entre la meta y la cohorte, con motivos, y las decisiones por confirmar. Informe con barras y tablas.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F5F7F9,#0F151B);--sup:light-dark(#fff,#17202A);--ink:light-dark(#141C24,#DFE6ED);--mut:light-dark(#4F5C69,#9BA8B5);--lin:light-dark(#D3DBE3,#2C3844);--ant:light-dark(#1F5FA8,#6FA5E0);--nue:light-dark(#B5690F,#DB9A3A);--soft:light-dark(#F8ECDC,#2E2415)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:clamp(28px,5vw,60px) max(16px,3vw) 72px}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5.4vw,50px);max-width:20ch}h2{font-size:clamp(24px,3vw,31px);margin:60px 0 8px}
+p{max-width:70ch;margin:12px 0}.mut{color:var(--mut);font-size:15px}
+.panel{background:var(--sup);border:1px solid var(--lin);border-radius:12px;padding:clamp(16px,2.4vw,26px);margin:22px 0}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:30px}
+.dos h3{margin:0 0 10px;font-size:17px}
+.pila{display:flex;height:54px;border-radius:6px;overflow:hidden;color:#fff;font-weight:600;font-size:15px}
+.pila div{display:flex;align-items:center;padding:0 10px;white-space:nowrap}.a{background:#1F5FA8}.n{background:#A35D0B}
+.tasas{display:flex;justify-content:space-between;margin-top:10px;gap:14px}.tasas b{display:block;font-size:31px;line-height:1.1;font-variant-numeric:tabular-nums}
+.ta{color:var(--ant)}.tn{color:var(--nue);text-align:right}
+.fila{display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:center;margin:9px 0}
+.pista{display:flex;align-items:center;gap:10px}.barra{height:24px;background:var(--nue);border-radius:3px;flex:none;min-width:2px}.pista span{font-size:14px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--lin);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.k td{background:var(--soft);font-weight:600}.scroll{overflow-x:auto}
+ol li{margin:14px 0;max-width:74ch}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--lin)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body><main>
+
+<h1>Son los mismos créditos con otra etiqueta</h1>
+<p>En Temprana, la cohorte y el reporte formal tienen los mismos créditos (noviembre cerró idéntico). Difieren en a quién llaman antiguo: <strong>al que venció el último día del mes anterior</strong>. La definición firmada lo cuenta como nuevo; <code>tipo_mora</code>, que usa el reporte formal, como antiguo.</p>
+
+<div class="panel"><div class="dos" id="dic"></div>
+<p class="mut">Temprana, diciembre 2026, con corte al 22-dic (mes en curso). Ancho = capital asignado. Porcentaje = capital de los créditos que pagaron o se refinanciaron ÷ capital asignado. El total del mes es el mismo en las dos: S/19.1M asignados.</p></div>
+<p>En diciembre cambian de lado <strong>1,533 créditos (S/3.1M)</strong>. Con <code>tipo_mora</code>, antiguos parece recuperar 15 puntos más, porque incluye a clientes con un solo día de mora, que pagan mucho más rápido.</p>
+
+<h2>Qué regla usa cada vista</h2>
+<div class="panel scroll"><table class="stack"><thead><tr><th>Vista</th><th>Antiguo es…</th><th>Cuota que vence el 30-nov y entra en mora el 1-dic</th></tr></thead><tbody>
+<tr class="k"><td>Definición firmada (21-dic) y cohorte del datamart, <code>antiguo_nuevo</code></td><td>Quien tenía mora al cierre del mes anterior</td><td>Nuevo</td></tr>
+<tr><td>Asignación diaria, <code>tipo_mora</code></td><td>Quien tiene tantos días de mora como el día del mes, o más. Se recalcula a diario</td><td>Antiguo</td></tr>
+<tr><td>Reporte formal, «Reporte nueva estrategia»</td><td>El <code>tipo_mora</code> del primer día asignado, fijo todo el mes</td><td>Antiguo</td></tr>
+<tr><td>Meta oficial, octubre y noviembre</td><td>Quien está en mora 1-30 el día 1 del mes</td><td>Antiguo</td></tr>
+<tr><td>Meta con la definición firmada (en calibración)</td><td>Igual que la meta oficial, sin los que entran en mora el día 1</td><td>Nuevo</td></tr>
+</tbody></table></div>
+
+<h2>Cuánto pesa la diferencia cada mes</h2>
+<p>Capital que <code>tipo_mora</code> llama antiguo y la definición firmada llama nuevo, en Temprana.</p>
+<div class="panel" id="meses"></div>
+<p>Es grande cuando el mes anterior tiene 30 días (julio, octubre, diciembre). Septiembre también, y coincide con que el 30-ago fue domingo: ninguna cuota vence domingo, así que esos vencimientos habrían pasado al 31. En agosto y noviembre casi no hay diferencia, y por eso esos meses no la muestran.</p>
+<div class="panel scroll"><table class="stack"><thead><tr><th>Mes</th><th class="num">Antiguo, firmada</th><th class="num">Antiguo, tipo_mora</th><th class="num">Nuevo, firmada</th><th class="num">Nuevo, tipo_mora</th></tr></thead><tbody id="tasas"></tbody></table>
+<p class="mut">Recupero sobre capital asignado. Diciembre es parcial, al 22-dic: no se compara con los meses cerrados.</p></div>
+
+<h2>Noviembre: la meta contra la cohorte, crédito por crédito</h2>
+<p>En noviembre la cohorte y el reporte formal coinciden en Temprana: 12,306 créditos y S/20.3M asignados. La meta parte de un universo mayor, porque incluye toda la mora que ocurre y no solo la que llega a asignarse.</p>
+<div class="panel scroll"><table class="stack"><thead><tr><th>Grupo</th><th class="num">Meta, créditos</th><th class="num">Meta, saldo</th><th class="num">Cohorte, créditos</th><th class="num">Cohorte, capital</th></tr></thead><tbody>
+<tr><td>Antiguo</td><td class="num">2,763</td><td class="num">S/5,061,536</td><td class="num">2,552</td><td class="num">S/4,786,051</td></tr>
+<tr><td>Nuevo</td><td class="num">10,716</td><td class="num">S/16,779,965</td><td class="num">9,754</td><td class="num">S/15,519,478</td></tr>
+</tbody></table></div>
+<p>Hay <strong>12,218 créditos en las dos y del mismo lado</strong>; en 12,170 el saldo es idéntico. El resto se explica así:</p>
+<div class="panel scroll"><table class="stack"><thead><tr><th>Motivo</th><th>Está en</th><th class="num">Créditos</th><th class="num">Capital</th></tr></thead><tbody id="mot"></tbody></table></div>
+
+<h2>Para confirmar en la reunión</h2>
+<ol>
+<li><strong>¿El reporte formal pasa a mostrar la definición firmada?</strong> Mientras use <code>tipo_mora</code>, sus cifras de antiguo y nuevo no van a coincidir con la meta ni con la cohorte. La columna no se puede quitar: la regla de canal se decide con ella.</li>
+<li><strong>¿La meta sigue contando a quien paga antes de ser asignado?</strong> En noviembre fueron 1,178 créditos (S/1.6M). Hoy cuentan, porque la meta mide toda la mora y no solo la gestionada.</li>
+<li><strong>¿Quien supera los 30 días antes de la primera asignación queda fuera de Temprana?</strong> La cohorte lo pone en Especializada. Así pasó con casi todos los casos de octubre y noviembre (175 de 176). En diciembre, ya con el Lambda nuevo, hubo solo 3 y 2 quedaron en Temprana.</li>
+<li><strong>¿Cómo se corrigen los pagos registrados con fecha anterior?</strong> El crédito se asignó estando en mora y después el calendario lo muestra al día. En noviembre fueron 63 créditos (S/217 mil).</li>
+</ol>
+<p class="mut">Fuentes: cohorte formal de asignación (jul-dic 2026), su conciliación con el reporte formal, y los insumos de la meta de noviembre. Consultado el 23-dic-2026. El saldo de la meta es el del cierre del mes anterior, o el de la víspera de entrar en mora; el de la cohorte es el del primer día asignado. El recupero de la cohorte no es el de la meta, que mide rebaje de saldo.</p>
+</main>
+<script>{
+const $=i=>document.getElementById(i),f=x=>x.toLocaleString('en-US'),M=x=>'S/'+(x/1e6).toFixed(1)+'M';
+$('dic').innerHTML=[['Con la definición firmada',3565821,15576307,52.5,73.7],['Con tipo_mora',6664211,12477917,67.6,70.9]].map(([t,a,n,ra,rn])=>`<div><h3>${t}</h3><div class="pila"><div class="a" style="width:${100*a/(a+n)}%">${M(a)}</div><div class="n" style="flex:1">${M(n)}</div></div><div class="tasas"><div class="ta"><b>${ra}%</b>antiguo</div><div class="tn"><b>${rn}%</b>nuevo</div></div></div>`).join('');
+$('meses').innerHTML=[['Julio',1584,2659187],['Agosto',17,13374],['Septiembre',970,1941625],['Octubre',1209,2414442],['Noviembre',16,18889],['Diciembre',1533,3098390]].map(([m,c,s])=>`<div class="fila"><div>${m}</div><div class="pista"><div class="barra" style="width:${55*s/3098390}%"></div><span>S/${f(s)}<br>${f(c)} créditos</span></div></div>`).join('');
+$('tasas').innerHTML=[['Julio',59.4,72.9,81.5,80.5],['Agosto',66.8,66.9,84.8,84.8],['Septiembre',58.8,69.2,82.2,81.8],['Octubre',60.9,71.5,81.3,80.6],['Noviembre',64.1,64.5,82.9,82.7],['Diciembre (parcial)',52.5,67.6,73.7,70.9]].map(r=>'<tr>'+r.map((x,i)=>i?`<td class="num">${x.toFixed(1)}%</td>`:`<td>${x}</td>`).join('')+'</tr>').join('');
+$('mot').innerHTML=[['Entró en mora en fin de semana (o ya estaba el domingo 1-nov) y pagó antes de la asignación del lunes','Meta',1112,1539258],['Pagó el mismo día en que se iba a asignar','Meta',66,78587],['Pasó de 30 días antes de la primera asignación: la cohorte lo pone en Especializada','Meta',32,74277],['Empezó el mes con más de 30 días, pagó y volvió a entrar: sigue en Especializada','Meta',30,56929],['Otro crédito del mismo DNI tiene más de 30 días: va a Especializada','Meta',7,9281],['Estaba en mora al asignarse, pero el pago se registró después con fecha anterior','Cohorte',63,217355],['Tenía más de 30 días al cierre y bajó a 1-30 después del día 1','Cohorte',7,8561],['La meta lo aparta porque otro crédito del DNI tiene más de 30 días; la cohorte lo deja en Temprana','Cohorte',12,14268],['Está en las dos, pero del otro lado: antiguo que se puso al día y volvió a entrar','Ambas',6,6463],['Sin explicar','Meta',8,6424]].map(([m,d,c,s])=>`<tr><td>${m}</td><td>${d}</td><td class="num">${f(c)}</td><td class="num">S/${f(s)}</td></tr>`).join('');
+}</script></body></html>

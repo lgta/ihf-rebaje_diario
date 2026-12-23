@@ -6,10 +6,11 @@
 > `DECISIONES.md`. **`plan_analisis.md` cubre solo hasta julio 2026** — desde agosto el
 > historial cronológico vive en los bloques fechados de este archivo, no allá.
 
-Última actualización: 2026-11-09 (octubre CERRADO: alfa +1.7%, recupero +9.2%; META DE NOVIEMBRE fijada con los insumos del 1-nov: S/17,084,804 / S/3,210,129, seguimiento al 8-nov 0.947; artifact nuevo «Meta de noviembre», el de octubre cerrado al 31). Antes, 2026-10-16 (sesión del 15-oct: primer seguimiento de octubre al 14-oct, 0.957; artifact «Meta de octubre»). Antes, 2026-10-03 (contexto de la sesión del 1-oct: cierre de septiembre, meta de octubre fijada el día 1, tarea 27 definida). Antes, 2026-09-15 (tarea 26: el riesgo de cobranza corta el rebaje, evaluado sin tocar el modelo; artifact nuevo «Meta de septiembre»). Antes, 2026-09-14: meta de septiembre re-fijada con v2 por decisión del usuario.
+Última actualización: 2026-12-23 (tarea 28: la meta pasa a la definición firmada desde enero 2027; diciembre armado como calibración; plantilla de enero lista). Antes, 2026-12-22 (NOVIEMBRE CERRADO contra la meta v2: alfa −2.1%, recupero +6.8%). Antes, 2026-11-09 (octubre CERRADO: alfa +1.7%, recupero +9.2%; META DE NOVIEMBRE fijada con los insumos del 1-nov: S/17,084,804 / S/3,210,129, seguimiento al 8-nov 0.947; artifact nuevo «Meta de noviembre», el de octubre cerrado al 31). Antes, 2026-10-16 (sesión del 15-oct: primer seguimiento de octubre al 14-oct, 0.957; artifact «Meta de octubre»). Antes, 2026-10-03 (contexto de la sesión del 1-oct: cierre de septiembre, meta de octubre fijada el día 1, tarea 27 definida). Antes, 2026-09-15 (tarea 26: el riesgo de cobranza corta el rebaje, evaluado sin tocar el modelo; artifact nuevo «Meta de septiembre»). Antes, 2026-09-14: meta de septiembre re-fijada con v2 por decisión del usuario.
 
 > **PARA ARRANCAR UNA SESIÓN NUEVA:** el prompt de handoff vigente es
-> [`prompt_handoff_2026-11-09.txt`](prompt_handoff_2026-11-09.txt) — reemplaza al del 2026-10-16. Después:
+> [`prompt_handoff_2026-12-23.txt`](prompt_handoff_2026-12-23.txt) — reemplaza al del 2026-12-21. Lo que sigue: fijar la
+> meta de enero desde el 2-ene-2027 (`PENDIENTES.md` **tarea 28**). Después:
 > el bloque "2026-11-09" (con la lista de lo pendiente de revisar y de definir) + "La meta vigente", y
 > `PENDIENTES.md` **tarea 25** (ciclo de noviembre: seguimiento diario y artifact; la plantilla del ciclo mensual),
 > **tarea 27** (seguimiento de la base real, sin construir), **tarea 26** (decisión pendiente) y **tareas 19, 20, 21 y 23**.
@@ -17,6 +18,93 @@
 > **Desde el 2026-11-06 este proyecto tiene un frente que lo unifica:** `C:\repos\modelo_cobranzas` (datamart de
 > cobranzas gobernado, junto con gestiones_cobranzas). El ciclo mensual de la meta sigue corriendo acá hasta que el
 > motor pase al datamart (fase 2 de su roadmap); leer su `CLAUDE.md` y `docs/RETOMAR.md` antes de cambios de fondo.
+
+> **2026-12-23 — TAREA 28 (meta con la definición firmada): HECHA. ENERO SE FIJA DESDE EL 2-ENE.**
+>
+> Plan: `prompt_handoff_2026-12-21.txt` + las correcciones del usuario del 22-dic (no cuadrar con `tipo_mora`; cuadrar
+> contra `cobranzas_fct_cohorte_asignacion`, columna `antiguo_nuevo`, medidas `*_credito`). Cada paso espera su OK.
+>
+> **Regla de `firmada`, corregida al cuadrar (reemplaza la que se aprobó antes del paso 3):** el universo es el de v2 (en
+> mora 1-30 el día 1, arrastre por DNI fuera) y **solo la cohorte del día 1 pasa de stock a nuevos**, con su saldo real y
+> sin tasa. La versión anterior metía a quien pasa de 30 a 31 (la cohorte lo manda a Especializada) y sacaba a quien tenía
+> más de 30 al cierre y el día 1 está en 1-30 (la cohorte lo deja en Temprana). Tampoco es `v1` literal, que cuenta a 617
+> créditos (S/992 mil) que pagaron el 31-oct. No hacen falta queries propias: salen de las filas v2.
+> Código: `definicion="firmada"` en `curvas_v2`, `motor_v2` y `seguimiento_v2`; `motor_v2.definicion_oficial` la usa desde 202701.
+>
+> **Paso 2, noviembre (CALIBRACIÓN, no reemplaza la oficial)**, con los insumos y matrices oficiales del 1-nov
+> (`meta_tarea28.py`, log en `datos_tarea28/`):
+>
+> | | Meta v2 | Meta firmada | Real | Real / meta firmada | Corr. |
+> |---|---:|---:|---:|---:|---:|
+> | Capital asegurado | S/17,084,804 | S/17,051,062 | S/17,444,392 | 1.023 | 0.868 |
+> | — stock | S/3,391,839 | S/3,366,383 | S/3,383,995 | 1.005 | 0.848 |
+> | — nuevos | S/13,692,965 | S/13,684,680 | S/14,060,398 | 1.027 | 0.945 |
+> | Recupero | S/3,210,129 | S/3,187,319 | S/3,005,028 | 0.943 | 0.837 |
+> | — stock | S/781,444 | S/775,744 | S/662,708 | 0.854 | 0.807 |
+> | — nuevos | S/2,428,685 | S/2,411,575 | S/2,342,320 | 0.971 | 0.944 |
+>
+> El real por parte es el de la definición firmada; el total es el mismo en v2. Los totales de las metas difieren 0.2% y
+> 0.7% porque la curva de nuevos incluye ahora las entradas del día 1.
+>
+> **Paso 3, cuadre de noviembre** (`tarea28_cuadre_cohorte.sql` + `cuadre_tarea28.py`): antiguo, meta 2,763 créditos /
+> S/5,061,536 contra 2,552 / S/4,786,051; nuevo, 10,716 / S/16,779,965 contra 9,754 / S/15,519,478. En las dos y del
+> mismo lado, 12,218 (12,170 con el saldo idéntico). Lo que la meta tiene de más: 1,112 pagaron antes de la asignación del
+> lunes (S/1.54M), 66 el mismo día, 69 están en Especializada. Lo que la cohorte tiene de más: 63 con pago de fecha
+> anterior (S/217 mil) y 7 con más de 30 días al cierre. Sin explicar: 8 créditos (S/6 mil).
+>
+> **Para la reunión con Jossy** (motivos y vistas): artifact [🏷️ Antiguo y nuevo por vista](https://claude.ai/artifact/CB3bMv4ChKXkRxcg3gKBrf) (privado), fuente
+> `antiguo_nuevo_vistas.html`; `tarea28_cortes_antiguo_nuevo.sql`. En diciembre `tipo_mora` llama antiguos a 1,533
+> créditos (S/3.1M) que la firmada llama nuevos: antiguo recupera 52.5% contra 67.6% (al 22-dic).
+>
+> **Paso 4, diciembre (CALIBRACIÓN: diciembre NO tiene meta oficial en este repo).** Armado el 23-dic con insumos del 1-dic
+> (`tarea25_insumos_diciembre.sql`) y matrices `_202612` (fotos al 1-dic; ya vigentes en `curvas_v2`). Tasa anclada 20.32%.
+> Control: noviembre re-armado con esas matrices da S/17,087,245 / S/3,211,196 (+0.01% / +0.03%). Al 22-dic:
+>
+> | | Meta firmada | Esperado al 22 | Real al 22 | Real / esperado |
+> |---|---:|---:|---:|---:|
+> | Capital asegurado | S/21,064,973 | S/14,650,590 | S/15,443,710 | 1.054 |
+> | — antiguos | S/2,192,846 | S/2,004,152 | S/1,894,447 | 0.945 |
+> | — nuevos | S/18,872,126 | S/12,646,438 | S/13,549,263 | 1.071 |
+> | Recupero | S/3,971,785 | S/2,557,062 | S/2,468,323 | 0.965 |
+> | — antiguos | S/541,961 | S/405,356 | S/323,131 | 0.797 |
+> | — nuevos | S/3,429,823 | S/2,151,705 | S/2,145,193 | 0.997 |
+>
+> v2 al mismo corte: S/21,108,953 (1.051) y S/4,011,180 (0.956). Corr. diaria firmada / v2: 0.880 / 0.878 y 0.818 / 0.817.
+> La cohorte del 1-dic (S/3.13M) va en 0.958 de su curva; desde el 2-dic entró +8.6% de saldo. Antiguos por tramo oficial
+> (1-8 / 9-30): 0.972 / 0.902 en capital asegurado, 0.813 / 0.774 en recupero (`tarea28_real_tramo.sql`).
+> **Cuadre con la cohorte:** antiguo 2,045 créditos / S/3,536,095 contra 2,058 / S/3,565,821 (−0.8%); 3 sin explicar.
+> Artifact [📍 Meta de diciembre](https://claude.ai/artifact/5wp4c1pbUCLyY3qjADDFgK) (privado), `meta_diciembre.html` + `armar_meta_diciembre.py <día>`.
+>
+> **Paso 5, backtest con el motor actual** (`backtest_tarea28_definiciones.py`, log en `datos_tarea28/`; tasa y calendario
+> anclados, ventana [M-13, M-2]; los meses sep-nov salen de `tarea28_matriz_stock_202611.sql`):
+>
+> | | v1 | v2 | firmada |
+> |---|---:|---:|---:|
+> | Capital asegurado, 8 meses (ene-ago): error medio / corr. | 4.77% / 0.775 | 4.05% / 0.828 | 3.98% / 0.827 |
+> | Capital asegurado, sep-nov | 2.91% / 0.894 | 2.11% / 0.928 | 2.04% / 0.929 |
+> | Recupero, 8 meses (ene-ago) | 5.18% / 0.795 | 4.60% / 0.811 | 4.46% / 0.810 |
+> | Recupero, sep-nov | 7.28% / 0.894 | 9.22% / 0.897 | 8.52% / 0.897 |
+>
+> Firmada y v2 son equivalentes en el total; v1 literal es peor en forma diaria. En el cierre no hay patrón: con cohortes
+> del día 1 parecidas (S/2.6M), v1 da −12.0% en marzo (v2 −0.9%) y −0.5% en julio (v2 +6.9%). El recupero de antiguos queda
+> sobreestimado de sep a nov con las tres; con la firmada ya pasaba en abr (+9.3%), jun (+18.1%) y ago (+10.6%). Control: v2 con
+> [M-12, M-1] da 3.89% / 4.59% contra 3.83% / 4.58% de `backtest_tarea25_ancla.py`. La ventana fija de stock contiene
+> ene-jun 2026: esos meses no son fuera de muestra para antiguos.
+>
+> **Paso 6, plantilla de enero:** `preparar_mes.py` genera las queries del mes corriendo las fechas (`sql_meta/202701_*.sql`,
+> ya escritas), `scripts/correr_mes.sh` las corre en paralelo y se niega a fijar antes del día 2, y en `curvas_v2.py` solo se
+> cambia `MES_MATRICES`. Controles: las queries generadas para noviembre y diciembre son iguales a las usadas; la meta oficial
+> y el seguimiento de noviembre salen idénticos; diciembre da lo mismo que en el paso 4. **No se fijó ninguna meta de enero.**
+> **Paso 7, registro:** `DECISIONES.md` (última entrada), `GLOSARIO.md`, `LINAJE.md`, `FUENTES_DATOS.md` (`tipo_mora`), `PENDIENTES.md`
+> tarea 28 y el handoff nuevo. `CLAUDE.md` ya trae la definición firmada (OK del usuario, 23-dic). Commit y push el 23-dic, a pedido del usuario.
+
+> **2026-12-22 — NOVIEMBRE CERRADO CONTRA LA META OFICIAL (v2).**
+>
+> Capital asegurado: meta S/17,084,804, real **S/17,444,392 (−2.1%**; stock −0.5%, nuevos −2.4%; corr. 0.868). Recupero:
+> meta S/3,210,129, real **S/3,005,028 (+6.8%**; stock **+17.4%**, nuevos +3.8%; corr. 0.839). Error = meta / real − 1:
+> en capital asegurado el real superó a la meta. Nuevos volvió a arrancar lento y cerrar arriba (0.876 al 8 → 1.025).
+> **El recupero de antiguos quedó 14.8% abajo por tercer mes seguido** (septiembre −20.6%, octubre −18.3%): sigue sin
+> explicarse. Detalle en `SEGUIMIENTO.md`. El artifact de noviembre todavía muestra el corte al 8-nov.
 
 > **2026-11-09 — OCTUBRE CERRADO Y META DE NOVIEMBRE FIJADA (con los insumos del 1-nov).**
 >
@@ -1157,6 +1245,8 @@ incluidos** en la calibración (bug 25). Arrastre por DNI fuera, como en la vist
 
 | Artifact | Estado | Contenido |
 |---|---|---|
+| [📍 Meta de diciembre](https://claude.ai/artifact/5wp4c1pbUCLyY3qjADDFgK) | ✓ **nuevo 2026-12-23**, corte al 22-dic, CALIBRACIÓN | Diciembre con la definición firmada (no hay meta oficial): control diario, brecha por grupo y tramo, recupero, de dónde sale y cuadre con la cohorte. Fuente: `meta_diciembre.html` + `armar_meta_diciembre.py <día>`. |
+| [🏷️ Antiguo y nuevo por vista](https://claude.ai/artifact/CB3bMv4ChKXkRxcg3gKBrf) | ✓ vigente, **nuevo 2026-12-23**, para la reunión con Jossy | Qué regla usa cada vista para antiguo / nuevo, cuánto capital cambia de lado cada mes, el cuadre de noviembre meta contra cohorte con motivos y lo que falta confirmar. Fuente: `antiguo_nuevo_vistas.html`. |
 | [🌡️ Riesgo de cobranza en las curvas](https://claude.ai/artifact/B2jGBzDFD5nb5vxTaFBKKt) | ✓ vigente, **nuevo 2026-09-15**, evaluación (tarea 26) | Curvas de rebaje y activación de nuevos y antiguos separadas por el nivel de riesgo del modelo de cobranza, contra la curva de hoy; la separación dentro de banda y tramo, mes a mes, la mezcla por riesgo y cuánto movería la meta. No cambia el modelo. Fuente: `riesgo_cobranza.html` (datos inyectados por `tarea26_riesgo_evaluacion.py`). |
 | [📍 Meta de noviembre](https://claude.ai/artifact/A2enbKUA7j3AyPmEqsqP1P) | ✓ vigente, **nuevo 2026-11-09**, se refresca cada día | La meta de noviembre fijada con los insumos del 1-nov con v2 (S/17,084,804 / S/3,210,129): KPIs y control diario contra la trayectoria, la brecha de nuevos en volumen y velocidad, recupero, la cadena de la meta, el cuadre del stock contra la asignación del 2-nov (el 1-nov fue domingo) y el cierre de octubre. Fuente: `meta_noviembre.html` + `armar_meta_noviembre.py <día>` (la nota de lectura se edita a mano). |
 | [📍 Meta de octubre](https://claude.ai/artifact/XmZjaoCMUhjBN84W31ZJuV) | ✓ cerrado al 31-oct (2026-11-09) | La meta de octubre fijada el 1-oct con v2 (S/19,309,495 / S/3,765,371): KPIs y control diario contra la trayectoria, la brecha de nuevos en volumen y velocidad, recupero, la cadena de la meta, el cuadre del stock contra la asignación del 1-oct y el cierre de septiembre. Fuente: `meta_octubre.html` + `armar_meta_octubre.py <día>` (la nota de lectura se edita a mano). |

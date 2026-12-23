@@ -8,6 +8,9 @@ poblaciones, calendarios, tasas y reales.
 Las matrices traen las dos definiciones de antiguo en la misma foto de Mambu:
   v1 = dias_atraso_cuota 1-30 al CIERRE del mes anterior (produccion hasta hoy)
   v2 = dias_atraso_cuota 1-30 el DIA 1 del mes (decision del usuario 2026-09-13)
+  firmada = el universo de v2 con la cohorte del dia 1 (d1) del lado de NUEVOS (Data Owner
+       2026-12-21; cuadrada contra cobranzas_fct_cohorte_asignacion en tarea 28). Sale de
+       las filas v2: no necesita columnas ni queries propias.
 Filtrada como v1, cada matriz reproduce su equivalente de `datos_tarea19/` a
 <= 1.2% (re-expresion de Mambu): es el control de que las queries nuevas estan
 bien.
@@ -33,14 +36,22 @@ import datetime as dt
 # nuevos, hasta que dia llegan sus fotos: una cohorte necesita 31 dias de seguimiento, y
 # `motor_v2.curvas` se niega a calibrar una ventana que la matriz no cubre.
 MS = "datos_tarea24/v2_matriz_stock.csv"
-MN = "datos_tarea25/v2_matriz_nuevos_202611.csv"
-FOTOS_NUEVOS_HASTA = "20261101"
+# DESDE ENERO 2027 basta cambiar MES_MATRICES al mes que se proyecta (matrices en datos_meta/, de
+# scripts/correr_mes.sh): las rutas y hasta donde llegan salen de ahi.
+MES_MATRICES = "202612"
+_ANT = (dt.date(int(MES_MATRICES[:4]), int(MES_MATRICES[4:]), 1) - dt.timedelta(days=1)).strftime("%Y%m")
+_NUEVA = MES_MATRICES >= "202701"
+MN = (f"datos_meta/matriz_nuevos_{MES_MATRICES}.csv" if _NUEVA
+      else f"datos_tarea25/v2_matriz_nuevos_{MES_MATRICES}.csv")
+FOTOS_NUEVOS_HASTA = MES_MATRICES + "01"
 # Calendario y tasa con el saldo anclado (tarea25_calendario_tasa.sql). Completa hasta
 # CALENDARIO_HASTA, y `tasa` se niega a calibrar con un periodo posterior. Las matrices de la
 # meta de octubre (v2_matriz_nuevos.csv, fotos al 1-oct; v2_calendario_tasa.csv, hasta 202608 +
-# 202609 parcial) se conservan como registro; las _202611 son las de noviembre (2026-11-09).
-CT = "datos_tarea25/v2_calendario_tasa_202611.csv"
-CALENDARIO_HASTA = "202610"
+# 202609 parcial) se conservan como registro; las _202611 son las de noviembre (2026-11-09)
+# y las _202612 las de diciembre (2026-12-23, tarea 28).
+CT = (f"datos_meta/calendario_tasa_{MES_MATRICES}.csv" if _NUEVA
+      else f"datos_tarea25/v2_calendario_tasa_{MES_MATRICES}.csv")
+CALENDARIO_HASTA = _ANT
 
 # Tramo propio de la cohorte que entra en mora el dia 1 (stock v2, variante S1).
 TRAMO_D1 = "a0. entra el dia 1"
@@ -77,10 +88,13 @@ def stock_matriz(definicion, medida, arrastre="fuera", reeng=False, seg_d1=False
     seg_d1  True: la cohorte d1 (entro en mora el dia 1) va con tramo TRAMO_D1.
     solo_d1 None: todo el stock | False: sin la cohorte d1 | True: solo la d1.
     """
+    filas = "v2" if definicion == "firmada" else definicion
     base = collections.defaultdict(float)
     acts = collections.defaultdict(lambda: collections.defaultdict(float))
     for r in _leer(MS):
-        if r["definicion"] != definicion or not _pasa(r, arrastre, reeng):
+        if r["definicion"] != filas or not _pasa(r, arrastre, reeng):
+            continue
+        if definicion == "firmada" and r["d1"] == "1":
             continue
         if solo_d1 is not None and (r["d1"] == "1") != solo_d1:
             continue
@@ -127,6 +141,8 @@ def _es_nuevo(r, definicion, para_curva):
     definicion de nuevo en todo el motor."""
     if definicion == "v1":
         return para_curva or r["st_v1"] == "0"
+    if definicion == "firmada" and r["fecha_entrada"][6:] == "01":
+        return True                  # la cohorte del dia 1 es nueva: curva y real la incluyen
     return r["st_v2"] == "0" and r["fecha_entrada"][6:] != "01"
 
 
@@ -176,6 +192,7 @@ def _en_calendario(r, definicion, reeng, todas_las_cuotas, ancla=False):
         return False
     if definicion == "v1":
         return r["st_v1"] == "0" and (todas_las_cuotas or r["orden"] == "1")
+    # firmada = v2: la cohorte del dia 1 no es calendario, va con su saldo real y sin tasa
     return r["st_v2"] == "0" and r["orden_d2"] == "1"
 
 

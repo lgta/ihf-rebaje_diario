@@ -44,6 +44,7 @@ etc. — nombres que no corresponden a ningún campo estándar de Mambu ni OkaAP
 | `mora` | `coalesce(dayslate, 0)` | Solo Mambu |
 | `tramo` | Bucketing de `mora`: 1-8 / 9-15 / 16-30 | Solo Mambu |
 | **Avance de amortización** | `1 - balances_principalbalance / amountfinanced` | Mambu (saldo) + OkaAPI (monto financiado) — es la única métrica de este proyecto que cruza los dos sistemas de origen |
+| antiguo / nuevo (`firmada`, meta desde enero 2027) | antiguo: `dias_atraso_cuota` 2-30 el día 1 del mes; nuevo: entra en mora (0 → 1) desde el día 1. Sin arrastre por DNI. Cuadrada contra `cobranzas_fct_cohorte_asignacion.antiguo_nuevo` (`tarea28_cuadre_cohorte.sql`) | `dts_cobranza_creditos_calendario_diario` |
 | `rebaje` | `max(saldo_ayer - saldo_hoy, 0)` | Solo Mambu (fotos consecutivas) |
 | `avance_band` | Bucketing del avance: &lt;10% / 10-40% / 40-70% / 70%+ | Derivado del avance |
 

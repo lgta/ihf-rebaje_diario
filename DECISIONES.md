@@ -296,6 +296,9 @@ desviación se explica.
 `vw_seguimiento_diario_cohorte_tramo`, y no un nuevo con `dia_entrada = 1` como lo trataba el motor
 unificado desde tarea 17 Fase 4. Se recalibra lo que haga falta.
 
+*(2026-12-23: desde la meta de enero 2027 la reemplaza la definición firmada; ver la última entrada. `tipo_mora`, que se cita
+abajo, no es la definición firmada.)*
+
 **Por qué es la regla correcta y no solo "la del negocio".** El negocio calcula `tipo_mora` con
 `dias_mora >= day(fecha_base)`, que en cualquier día de asignación equivale a "entró en mora el día 1
 o antes". Con esa definición el cuadre contra la vista pasa de −23.9% a **+0.5%**, con el monto
@@ -413,3 +416,27 @@ migrado a mitad de mes), cerró con la meta vieja.
 datos_tarea24/v2_septiembre_al_1.csv datos_tarea25/real_v2_septiembre.csv <día>`. El seguimiento contra la
 publicada (`seguimiento_septiembre.py`) queda como referencia. El cierre se reporta contra la v2, con la
 v1 al lado.
+
+### La meta pasa a la definición firmada de antiguo / nuevo desde enero 2027 (2026-12-23 — decisión del usuario, tarea 28)
+
+**Decisión.** Jeoseanne Arroyo, Data Owner de cobranzas, firmó el 2026-12-21: nuevo = vencimientos del mes, incluido el del
+último día del mes anterior; antiguo = los que terminan en mora al cierre del mes anterior. El usuario decidió ese día que la
+meta pase a esa definición y el 23-dic la confirmó para la meta de enero (`motor_v2.FIRMADA_DESDE = "202701"`). Las metas
+oficiales de octubre y noviembre no cambian. Diciembre no tuvo meta oficial.
+
+**Cómo se traduce en el motor.** `firmada` es el universo de v2 (en mora 1-30 el día 1, arrastre por DNI fuera) con **solo la
+cohorte del día 1 pasada de stock a nuevos**, sobre su saldo real y sin tasa. La regla salió de cuadrar contra
+`cobranzas_fct_cohorte_asignacion`, no del texto: `v1` literal contaba a 617 créditos (S/992 mil) que pagaron el 31-oct, y la
+primera versión ponía mal a quien pasa de 30 a 31 días y a quien baja de más de 30.
+
+**Contra qué cuadra.** Contra `antiguo_nuevo` de la cohorte, no contra `tipo_mora`, que es días de mora >= día del mes.
+Antiguo en diciembre: S/3,536,095 contra S/3,565,821 (−0.8%). En noviembre la meta tiene 5.8% más saldo, sobre todo por quien
+pagó antes de la asignación del lunes 2-nov. `vw_seguimiento_diario_cohorte_tramo` corta con `tipo_mora` y deja de cuadrar en
+antiguo / nuevo; no es de este repo.
+
+**Qué cambia en los números.** El total casi nada: −0.2% en capital asegurado y −0.7% / −1.0% en recupero (noviembre y
+diciembre). El reparto sí: en diciembre pasan S/3.13M de antiguos a nuevos. Backtest de 8 meses
+(`backtest_tarea28_definiciones.py`): 3.98% contra 4.05% de v2 en capital asegurado y 4.46% contra 4.60% en recupero, con la
+misma correlación diaria. **No se adopta por el error**, que es equivalente, sino por ser la definición acordada.
+
+**Tramos.** Se calibra con 1-8 / 9-15 / 16-30 y se reporta en 1-8 y 9-30, los oficiales.

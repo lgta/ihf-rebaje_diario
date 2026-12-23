@@ -27,6 +27,10 @@ Reglas de produccion (DECISIONES.md, 2026-09-13):
 REENG y TASA_ANCLADA son decisiones del usuario del 2026-09-13 (noche). En False reproducen el motor
 como se valido esa tarde (backtest_tarea24_v1_v2.py; meta de septiembre al 1-sep S/19,814,433).
 
+DESDE ENERO 2027 (tarea 28) la definicion oficial es la 'firmada' (`definicion_oficial`): el mismo
+universo, con la cohorte del dia 1 del lado de NUEVOS. Los valores por defecto de las funciones siguen
+en v2; meta_v2.py y seguimiento_v2.py pasan la definicion que toca a cada mes.
+
 Los dos enfoques comparten todo menos la medida: 'act' (capital asegurado, activacion) o
 'reb' (recupero oficial, rebaje). Las curvas salen de las matrices de `curvas_v2.py`.
 """
@@ -45,8 +49,15 @@ MODO_D1 = "S2"
 ARRASTRE = "fuera"
 REENG = True           # decision del usuario 2026-09-13 (bug 25)
 TASA_ANCLADA = True    # decision del usuario 2026-09-13 (bug 28)
+FIRMADA_DESDE = "202701"   # decision del usuario 2026-12-23 (tarea 28)
 
 _insumos = {}
+
+
+def definicion_oficial(periodo):
+    """Definicion de antiguo / nuevo de la meta oficial del mes: la firmada por la Data Owner desde
+    enero 2027; v2 hasta noviembre 2026 (diciembre no tuvo meta oficial)."""
+    return "firmada" if periodo >= FIRMADA_DESDE else "v2"
 
 
 def dias_del_mes(periodo):
@@ -92,9 +103,10 @@ def curvas(periodo, medida, definicion="v2", modo=MODO_D1, arrastre=ARRASTRE, re
     return curva_s, f_s, curva_n, f_n, p
 
 
-def proyectar_mes(c, periodo, stock, cal, d1_por_banda=None):
+def proyectar_mes(c, periodo, stock, cal, d1_por_banda=None, d1_en="stock"):
     """Serie diaria del mes con las curvas `c` de `curvas()`. `d1_por_banda` es la cohorte que
-    entro en mora el dia 1 (S2): curva de NUEVOS sobre su saldo real, sin tasa, sumada al stock."""
+    entro en mora el dia 1 (S2): curva de NUEVOS sobre su saldo real, sin tasa, sumada al stock
+    en v2 y a nuevos (d1_en="nuevos") en la definicion firmada."""
     curva_s, f_s, curva_n, f_n, p = c
     n = dias_del_mes(periodo)
     filas = proyectar(stock, segmentar_calendario(cal, periodo), curva_s, curva_n, n,
@@ -104,7 +116,7 @@ def proyectar_mes(c, periodo, stock, cal, d1_por_banda=None):
         extra = proyectar({}, {1: {(b, dw): s for b, s in d1_por_banda.items()}}, {}, curva_n, n,
                           p_entrada=1.0, f_dm=f_n)
         for fila, e in zip(filas, extra):
-            fila["proy_stock"] += e["proy_nuevos"]
+            fila["proy_" + d1_en] += e["proy_nuevos"]
             fila["proy_total"] += e["proy_nuevos"]
     return filas
 
@@ -123,13 +135,14 @@ def leer_insumos(path, definicion="v2", arrastre=ARRASTRE, reeng=REENG, seg_d1=F
 
     Universo del dia 1: con reeng=False entra quien tiene reeng = 0 o refin_post = 1 -- el que
     tuvo su reenganche despues del dia 1 todavia era el ultimo de su cadena ese dia."""
+    filas = "v2" if definicion == "firmada" else definicion   # mismo universo; d1 cambia de lado
     if path not in _insumos:
         with open(path) as f:
             _insumos[path] = list(csv.DictReader(f))
     stock = collections.defaultdict(float)
     cal = collections.defaultdict(lambda: collections.defaultdict(float))
     for r in _insumos[path]:
-        if r.get("bloque", "insumo") != "insumo" or r["definicion"] != definicion:
+        if r.get("bloque", "insumo") != "insumo" or r["definicion"] != filas:
             continue
         if not reeng and r["reeng"] == "1" and r.get("refin_post", "0") == "0":
             continue
@@ -154,4 +167,5 @@ def meta(periodo, medida, insumos, definicion="v2", modo=MODO_D1, arrastre=ARRAS
     d1 = None
     if modo == "S2":
         d1 = por_banda(leer_insumos(insumos, definicion, arrastre, reeng, solo_d1=True)[0])
-    return proyectar_mes(c, periodo, stock, cal, d1), c[4]
+    return proyectar_mes(c, periodo, stock, cal, d1,
+                         "nuevos" if definicion == "firmada" else "stock"), c[4]

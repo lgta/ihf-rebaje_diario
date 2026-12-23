@@ -54,7 +54,12 @@ repetir un error ya encontrado) e `IDEAS.md` (para no re-probar algo ya descarta
   ninguna entrada un lunes**. Cualquier corte "fin de semana" definido sobre el vencimiento
   tiene que tenerlo en cuenta: `in (6,7)` es en la práctica solo sábado, y deja "vence viernes"
   (que entra **sábado**, día no hábil) del lado de los días hábiles. Ver bug 21.
-- **Antiguo = en mora 1-30 el DÍA 1 del mes** (decisión del usuario 2026-09-13, tarea 24): la
+- **Antiguo / nuevo: desde la meta de enero 2027 rige la definición firmada por la Data Owner el
+  2026-12-21** (tarea 28): antiguo = en mora al cierre del mes anterior (`dias_mora_mes_anterior > 0`);
+  quien entra en mora el día 1 es nuevo. En el motor es `firmada` (`motor_v2.definicion_oficial`). No usar
+  `tipo_mora` para medirlo. Las metas de septiembre a noviembre 2026 usaron v2, que se describe a
+  continuación.
+  **v2: antiguo = en mora 1-30 el DÍA 1 del mes** (decisión del usuario 2026-09-13, tarea 24): la
   definición de la vista oficial. Incluye a quien entra en mora el día 1 y excluye a quien pagó el
   último día del mes anterior. **ADOPTADA el 2026-09-13 (decisión del usuario): las metas desde
   OCTUBRE usan el motor v2** (`motor_v2.py` + `meta_v2.py`; reglas en `DECISIONES.md`), **y el 2026-09-14

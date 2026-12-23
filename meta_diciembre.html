@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meta de diciembre</title>
+<meta name="claude:search" content="Seguimiento de la meta de cobranza temprana de diciembre 2026, armada para calibrar la definición firmada de antiguo y nuevo. Muestra el acumulado real contra la trayectoria día por día, la brecha por grupo y tramo, el recupero, de dónde sale la meta y su cuadre con la cohorte. Tablero mensual con gráfico y tablas.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F5F7F9,#0F151B);--sup:light-dark(#fff,#17202A);--ink:light-dark(#141C24,#DFE6ED);--mut:light-dark(#4F5C69,#9BA8B5);--lin:light-dark(#D3DBE3,#2C3844);--ant:light-dark(#1F5FA8,#6FA5E0);--nue:light-dark(#B5690F,#DB9A3A);--soft:light-dark(#F8ECDC,#2E2415)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:clamp(28px,5vw,60px) max(16px,3vw) 72px}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5.4vw,50px);max-width:20ch}h2{font-size:clamp(24px,3vw,31px);margin:60px 0 8px}
+p{max-width:70ch;margin:12px 0}.mut{color:var(--mut);font-size:15px}
+.panel{background:var(--sup);border:1px solid var(--lin);border-radius:12px;padding:clamp(16px,2.4vw,26px);margin:22px 0}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:30px}
+.dos h3{margin:0 0 10px;font-size:17px}
+.pila{display:flex;height:54px;border-radius:6px;overflow:hidden;color:#fff;font-weight:600;font-size:15px}
+.pila div{display:flex;align-items:center;padding:0 10px;white-space:nowrap}.a{background:#1F5FA8}.n{background:#A35D0B}
+.tasas{display:flex;justify-content:space-between;margin-top:10px;gap:14px}.tasas b{display:block;font-size:31px;line-height:1.1;font-variant-numeric:tabular-nums}
+.ta{color:var(--ant)}.tn{color:var(--nue);text-align:right}
+.fila{display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:center;margin:9px 0}
+.pista{display:flex;align-items:center;gap:10px}.barra{height:24px;background:var(--nue);border-radius:3px;flex:none;min-width:2px}.pista span{font-size:14px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--lin);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.k td{background:var(--soft);font-weight:600}.scroll{overflow-x:auto}
+.aviso{background:var(--soft);border-radius:10px;padding:14px 18px;margin:18px 0;max-width:none}.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:22px;margin:0 0 22px}.kp b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}.kp span{color:var(--mut);font-size:15px}svg{display:block;width:100%;height:340px}svg text{fill:var(--mut);font:13px "IBM Plex Sans",sans-serif}tr.t td{font-weight:600}tr.s td:first-child{padding-left:28px;color:var(--mut)}summary{cursor:pointer;padding:12px 0;font-weight:600}summary:focus-visible{outline:2px solid var(--nue)}ol li{margin:14px 0;max-width:74ch}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--lin)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body><main>
+<h1>Diciembre va 5% por encima de la trayectoria</h1>
+<p class="aviso"><strong>Esta no es una meta oficial.</strong> Diciembre no tiene meta oficial fijada. Esta se armó el 23-dic con los datos del 1-dic para calibrar la definición firmada de antiguo y nuevo.</p>
+<div class="panel"><div class="kp" id="kp"></div><svg id="g" role="img" aria-label="Capital asegurado acumulado: real contra trayectoria de la meta, día por día"></svg>
+<p class="mut">Capital asegurado acumulado, en millones de soles. Capital asegurado = saldo completo de los créditos con al menos un pago en el mes. Real al último día completo.</p></div>
+<!--LECTURA-->
+<p>El mes estuvo por debajo de la trayectoria del 2 al 14-dic. La pasó el 15 y se mantiene arriba. Lo que empuja es <strong>lo que entró en mora desde el 2-dic</strong>: entró 8.6% más saldo del esperado y activa 1.5% más por cada sol que entró. Los antiguos van 5.5% por debajo.</p>
+<p>El 8 y el 9 fueron los días más flojos frente a lo esperado, y coinciden con feriados. El repunte coincide con la quincena. Ninguna de las dos causas está comprobada.</p>
+<!--/LECTURA-->
+
+<h2>La brecha por grupo</h2>
+<div class="panel scroll"><table class="stack"><thead><tr><th>Capital asegurado</th><th class="num">Meta del mes</th><th class="num">Esperado a la fecha</th><th class="num">Real</th><th class="num">Real / esperado</th></tr></thead><tbody id="act"></tbody></table></div>
+<p>El tramo es la mora del día 1 y no cambia en el mes. Todo nuevo entra en el tramo 1-8.</p>
+
+<h2>El recupero va 3.5% por debajo</h2>
+<p>Los antiguos rebajan 20% menos de lo esperado, aunque activan casi lo previsto. Esa brecha se repite desde septiembre y sigue sin explicación. También rebajan menos los que entraron el 1-dic.</p>
+<div class="panel scroll"><table class="stack"><thead><tr><th>Recupero (rebaje de saldo)</th><th class="num">Meta del mes</th><th class="num">Esperado a la fecha</th><th class="num">Real</th><th class="num">Real / esperado</th></tr></thead><tbody id="reb"></tbody></table></div>
+
+<h2>De dónde sale la meta</h2>
+<div class="panel scroll"><table class="stack"><thead><tr><th>Grupo</th><th class="num">Saldo de partida</th><th>Cómo se proyecta</th><th class="num">Meta del mes</th></tr></thead><tbody id="cad"></tbody></table></div>
+<p>La definición firmada solo cambia de lado a los que entraron en mora el 1-dic (S/3.1M). Con la definición de la meta oficial de octubre y noviembre serían antiguos, y el total sería casi el mismo: S/21,108,953.</p>
+
+<h2>Cuadre con la cohorte formal</h2>
+<div class="panel scroll"><table class="stack"><thead><tr><th>Grupo</th><th class="num">Meta, créditos</th><th class="num">Meta, saldo</th><th class="num">Cohorte, créditos</th><th class="num">Cohorte, capital</th></tr></thead><tbody>
+<tr><td>Antiguo</td><td class="num">2,045</td><td class="num">S/3,536,095</td><td class="num">2,058</td><td class="num">S/3,565,821</td></tr>
+<tr><td>Nuevo</td><td class="num">10,352</td><td class="num">S/16,876,683</td><td class="num">9,361</td><td class="num">S/15,576,307</td></tr></tbody></table></div>
+<p>Coinciden 11,352 créditos del mismo lado, y en 11,351 el saldo es idéntico. La meta tiene más nuevos sobre todo porque incluye a 941 créditos (S/1.2M) que pagaron antes de que hubiera asignación. Quedan 3 créditos sin explicar.</p>
+
+<h2>Cómo leerlo</h2>
+<ul>
+<li>Insumos y curvas usan solo datos hasta el 1-dic, pero leídos el 23-dic. Mambu corrige días pasados, así que no es idéntico a lo que se habría visto ese día. En noviembre esa relectura movió la meta 0.5%.</li>
+<li>El último día del mes concentra pagos: del 23 al 31 la meta espera todavía S/6.4M.</li>
+<li>El reporte formal corta antiguo y nuevo con <code>tipo_mora</code>, así que sus dos grupos no coinciden con estos.</li>
+<li>El recupero de aquí es rebaje de saldo. El de la cohorte, en Temprana, es el capital de los créditos que pagaron o se refinanciaron.</li>
+</ul>
+<details><summary>Acumulado día por día</summary><div class="panel scroll"><table><thead><tr><th>Día</th><th class="num">Meta</th><th class="num">Real</th><th class="num">Real / meta</th></tr></thead><tbody id="dia"></tbody></table></div></details>
+</main>
+<script>{
+const D=/*DATOS*/{"corte":22,"stock":3536095,"d1":3130302,"cal":95572662,"act":{"meta":[1640755,2854517,3752960,4539170,5068801,5502315,6179211,6972168,7427788,7705625,8604857,9053564,9323105,9834109,10526761,11517404,12181440,12796660,13194135,13451235,13922540,14650590,15257519,15785778,16330093,16556332,17007559,17739430,18553645,19457227,21064973],"real":[1704216,2824255,3703011,4364531,4822990,5194454,5885794,6277710,6500357,6971939,7995354,8517859,8804823,9556930,10688172,11897484,12611094,13193032,13660349,13960594,14538800,15443710],"partes":[["Antiguos",2192846,2004152,1894447],["Antiguos, tramo 1-8",1338772,1246367,1211087],["Antiguos, tramo 9-30",854075,757785,683361],["Nuevos",18872126,12646438,13549263],["Nuevos, entraron el 1-dic",2817612,2746687,2630560],["Nuevos, entraron desde el 2-dic",16054515,9899751,10918703],["Total",21064973,14650590,15443710]]},"vol":{"tasa":0.20323101222421214,"entro":13746381,"esp":12656226,"vel":0.7942964975702753,"vel_esp":0.7822040077772286},"reb":{"meta":[263307,469337,616586,748448,842751,919927,1036135,1167909,1247339,1300068,1451888,1532251,1584151,1674668,1799545,1973373,2087775,2199923,2278156,2332837,2424135,2557062,2672774,2777042,2891124,2957069,3054834,3220379,3417093,3642343,3971785],"real":[211465,385231,507887,614027,680071,741229,841162,905205,945082,1022073,1188097,1271987,1321982,1443458,1620509,1795658,1955603,2069206,2161627,2219376,2327681,2468323],"partes":[["Antiguos",541961,405356,323131],["Antiguos, tramo 1-8",332913,239957,195096],["Antiguos, tramo 9-30",209048,165400,128035],["Nuevos",3429823,2151705,2145193],["Nuevos, entraron el 1-dic",681199,466516,354340],["Nuevos, entraron desde el 2-dic",2748625,1685190,1790852],["Total",3971785,2557062,2468323]]}}/*/DATOS*/;
+const $=i=>document.getElementById(i),f=x=>'S/'+x.toLocaleString('en-US'),n=D.corte,A=D.act,B=D.reb,r=(a,b)=>(a/b).toFixed(3);
+$('kp').innerHTML=[[f(A.real[n-1]),`real al ${n}-dic`],[f(A.meta[n-1]),'esperado a esa fecha'],[r(A.real[n-1],A.meta[n-1]),'real / esperado'],[f(A.meta[30]),'meta del mes']].map(([v,t])=>`<div><b>${v}</b><span>${t}</span></div>`).join('');
+for(const m of['act','reb'])$(m).innerHTML=D[m].partes.map(([t,a,b,c])=>`<tr class="${t=='Total'?'k':t.includes(',')?'s':'t'}"><td>${t}</td><td class="num">${f(a)}</td><td class="num">${f(b)}</td><td class="num">${f(c)}</td><td class="num">${r(c,b)}</td></tr>`).join('');
+const p=k=>A.partes.find(x=>x[0]==k)[1];
+$('cad').innerHTML=[['Antiguos: en mora al cierre de noviembre',D.stock,'Curva de antiguos por tramo y avance',p('Antiguos')],['Nuevos que entraron el 1-dic',D.d1,'Curva de nuevos sobre su saldo real',p('Nuevos, entraron el 1-dic')],['Nuevos desde el 2-dic: cuotas por vencer',D.cal,`Tasa de entrada ${(100*D.vol.tasa).toFixed(2)}% y curva de nuevos`,p('Nuevos, entraron desde el 2-dic')]].map(([a,b,c,d])=>`<tr><td>${a}</td><td class="num">${f(b)}</td><td>${c}</td><td class="num">${f(d)}</td></tr>`).join('');
+$('dia').innerHTML=A.real.map((x,i)=>`<tr><td>${i+1}</td><td class="num">${f(A.meta[i])}</td><td class="num">${f(x)}</td><td class="num">${r(x,A.meta[i])}</td></tr>`).join('');
+const g=$('g'),draw=()=>{const w=g.clientWidth,h=340,L=38,R=16,T=22,Z=30,mx=22e6,X=d=>L+(w-L-R)*(d-1)/30,Y=v=>T+(h-T-Z)*(1-v/mx),ln=a=>a.map((v,i)=>(i?'L':'M')+X(i+1).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+let o='';for(const v of[0,5,10,15,20])o+=`<line x1="${L}" x2="${w-R}" y1="${Y(v*1e6)}" y2="${Y(v*1e6)}" stroke="var(--lin)"/><text x="0" y="${Y(v*1e6)+4}">${v}M</text>`;
+for(const d of[1,5,10,15,20,25,31])o+=`<text x="${X(d)}" y="${h-6}" text-anchor="middle">${d}</text>`;
+o+=`<path d="${ln(A.meta)}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 5"/><path d="${ln(A.real)}" fill="none" stroke="var(--nue)" stroke-width="4"/><circle cx="${X(n)}" cy="${Y(A.real[n-1])}" r="6" fill="var(--nue)"/><text x="${X(n)-12}" y="${Y(A.real[n-1])-8}" text-anchor="end" style="fill:var(--nue);font-weight:600">Real</text><text x="${X(30)}" y="${Y(A.meta[29])+34}" text-anchor="end">Meta</text>`;g.innerHTML=o};
+const ro=new ResizeObserver(draw);ro.observe(g);draw();
+}</script></body></html>

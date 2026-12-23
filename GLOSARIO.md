@@ -3,18 +3,16 @@
 Definiciones cortas. Si un término tiene matices, acá va la versión de una línea — el
 detalle completo está en `guia_tecnica_recupero.md` o `DECISIONES.md`.
 
-**Antiguos / stock** — **definición decidida el 2026-09-13 (tarea 24), la de la vista oficial:**
-créditos con `dias_atraso_cuota` entre 1 y 30 **el día 1 del mes**, con el saldo del cierre del mes
-anterior. Incluye a quien entra en mora ese mismo día (su cuota venció el último día del mes
-anterior) y excluye a quien estaba en mora al cierre pero pagó el último día. Es la regla del
-negocio (`tipo_mora`: `dias_mora >= day(fecha_base)` → antiguo). Se les mide capital una sola vez y
-se les da seguimiento con la curva de stock. **Adoptada el 2026-09-13; la primera meta con esta
-definición es la de octubre.** Septiembre se fijó con la anterior: mora 1-30 **al cierre** del mes
-anterior, con la cohorte del día 1 en nuevos (motor unificado, tarea 17 Fase 4). Ver "v1 / v2" al
-final.
+**Antiguos / stock** — **definición firmada por la Data Owner el 2026-12-21, vigente en la meta desde enero 2027:** los que
+estaban en mora al cierre del mes anterior (`dias_mora_mes_anterior > 0`; `antiguo_nuevo` en
+`cobranzas_fct_cohorte_asignacion`). La meta la calcula como créditos con `dias_atraso_cuota` entre 2 y 30 el día 1 del mes
+(definición `firmada` del motor), con el saldo del cierre del mes anterior y sin arrastre por DNI. Se les mide capital una
+sola vez y se les da seguimiento con la curva de stock. Las metas de septiembre (re-fijada) a noviembre de 2026 usaron v2,
+que además contaba como antiguo a quien entra en mora el día 1. Ver "v1 / v2 / firmada" al final.
 
-**Nuevos / flujo** — créditos que entran en mora durante el mes (entrada = vencimiento + 1): del
-día 2 en adelante con la definición nueva. Cada día de entrada genera su propia cohorte.
+**Nuevos / flujo** — créditos que entran en mora durante el mes (entrada = vencimiento + 1). **Desde enero 2027 incluyen a
+los que entran el día 1**, cuya cuota venció el último día del mes anterior; con v2 empezaban el día 2. Cada día de entrada
+genera su propia cohorte.
 
 **Arrastre por DNI (`flg_arrastre_dni`)** — crédito en mora 1-30 cuyo DNI tiene otro crédito con
 más de 30 días de mora: el negocio lo asigna a ESPECIALIZADA/RECOVERY, no a TEMPRANA. Decidido el
@@ -44,7 +42,9 @@ moroso. Ojo: tiene DOS definiciones distintas en este proyecto, y no son interca
 
 **`tipo_mora`** — campo de `dts_asignaciones_gestiones_cobranza` (proyecto hermano
 `gestiones_cobranzas`): `antiguo`/`nuevo`/`sin mora`, calculado A NIVEL CUOTA
-(`dias_mora >= day(current_date)` → antiguo) y **recalculado a diario** desde la cuota
+(`dias_mora >= day(current_date)` → antiguo). **NO es la definición firmada de antiguo / nuevo** (corregido el
+2026-12-22): llama antiguo a quien vence el último día del mes anterior; en diciembre 2026 son 1,533 créditos y S/3.1M. Para
+medir se usa `antiguo_nuevo` de `cobranzas_fct_cohorte_asignacion`. Además es **recalculado a diario** desde la cuota
 vigente — a diferencia del "tramo" de este proyecto, que se fija una vez al mes y no
 cambia aunque el crédito cure y recaiga. Homologado (2026-08-18) contra antiguo/nuevo
 (`dayslate`+bug 12): 98.5% de acuerdo en mora 1-30; el 1.5% de diferencia son créditos que
@@ -191,7 +191,8 @@ SEPTIEMBRE; la meta de AGOSTO es la única excepción — sigue con el motor vie
 
 ## Términos de tarea 24 (recalibración con antiguo = en mora el día 1, agregados 2026-09-13)
 
-**v1 / v2 (definición de antiguo)** — v1: stock = mora 1-30 al **cierre** del mes anterior (la de
+**v1 / v2 / firmada (definición de antiguo)** — **firmada** (tarea 28, desde enero 2027): el universo de v2 con la cohorte del
+día 1 del lado de nuevos. No es v1, que incluye a quien estaba en mora al cierre y pagó el último día. v1: stock = mora 1-30 al **cierre** del mes anterior (la de
 las metas hasta septiembre 2026). v2: mora 1-30 **el día 1** del mes, la de la vista oficial,
 **adoptada el 2026-09-13** (motor v2, primera meta: octubre). Las matrices `datos_tarea24/v2_*` traen
 las dos de la misma foto de Mambu.
@@ -199,7 +200,7 @@ las dos de la misma foto de Mambu.
 **Cohorte d1** — los créditos que entran en mora el día 1 (su cuota venció el último día del mes
 anterior). En v1 eran "nuevos con día de entrada 1" y se proyectaban con calendario × tasa; en v2
 son stock, y se conocen el día 1. Pesan de 0% a 53% del stock según el mes, porque siguen a las
-cuotas que vencen el día 30.
+cuotas que vencen el día 30. **Con la definición firmada vuelven a ser nuevos**, sobre su saldo real y sin tasa.
 
 **Variantes S0 / S1 / S2** — cómo proyectar la cohorte d1 dentro del stock v2. S0: mezclada en el
 tramo 1-8 de la curva de stock. S1: tramo propio en la curva de stock. **S2 (recomendada):** con la

@@ -1765,6 +1765,8 @@ datos_tarea19/real_septiembre.csv` y `python seguimiento_septiembre.py <último 
 argumento; sin él corta en el 12). Al 14-sep, medido el 15: contra la v2, alfa 0.929 (−7.1%) y recupero 0.821; contra la v1, alfa 0.823
 (−17.7%) y recupero 0.720 (−28.0%).
 
+**Desde enero 2027 el ciclo mensual es el de la tarea 28 (al final): las fechas ya no se corren a mano.**
+
 **HECHO 2026-10-01 (pasos 1, 4 y 5): META DE OCTUBRE FIJADA EL DÍA 1** — S/19,309,495 en capital asegurado
 (stock S/4,345,408 + nuevos S/14,964,087) y S/3,765,371 en recupero (S/1,077,159 + S/2,688,213); tasa anclada
 20.52%. Se pensaba esperar al 2-oct por la foto incompleta del día en curso; el usuario observó que la
@@ -1932,3 +1934,23 @@ cobranza (igual al de mora en el 96% de las cuotas) para todos los créditos. La
 decide el usuario:** qué riesgo evaluar. Opciones: el crudo (hecho); el de gestión directo desde la asignación
 (solo jul-ago 2026); o el de gestión reconstruido hacia atrás, que hoy no se puede, porque el par de la asignación
 coincide con el de la cuota vigente solo en 41-77% y no se sabe con qué regla elige mora o preventivo.
+
+### Tarea 28 — La meta con la definición firmada de antiguo / nuevo — LISTA el 2026-12-23; falta fijar enero
+
+Definición, porqué y números: `DECISIONES.md` (última entrada) y `ESTADO.md` (bloque 2026-12-23). Los comandos de enero, con
+sus controles, están en `prompt_handoff_2026-12-23.txt`; en resumen, desde el **2-ene-2027**:
+```
+bash scripts/correr_mes.sh 202701 frescura       # la foto del 1-ene tiene que estar completa
+bash scripts/correr_mes.sh 202701 fijar          # insumos y matrices -> datos_meta/
+# curvas_v2.py: MES_MATRICES = "202701"
+python meta_v2.py 202612 <copia de insumos_diciembre.csv> firmada     # control: ~S/21,064,973 / S/3,971,785
+python meta_v2.py 202701 datos_meta/insumos_202701.csv                # la meta; esperar el OK del usuario
+```
+**Para otro mes:** `python preparar_mes.py <periodo>` y lo mismo.
+
+**Pendiente, decide el usuario:**
+1. **Recupero de antiguos bajo** de septiembre a diciembre (con la firmada, también abril, junio y agosto): medir la causa.
+2. ~~`CLAUDE.md` con la definición firmada.~~ **HECHO 2026-12-23** (OK del usuario): la firmada rige desde enero 2027 y v2
+   queda descrita como la de septiembre a noviembre 2026.
+3. Refrescar el artifact «Meta de noviembre» (muestra el corte al 8-nov).
+4. La vista `vw_seguimiento_diario_cohorte_tramo` corta con `tipo_mora`: no cuadra en antiguo / nuevo. No es de este repo.

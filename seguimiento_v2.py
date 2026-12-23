@@ -2,7 +2,7 @@
 SEGUIMIENTO DE UN MES CONTRA SU META v2 (tarea 25, paso 6), los dos enfoques. El primer mes
 es octubre 2026, la primera meta del motor v2.
 
-    python seguimiento_v2.py <periodo> <insumos.csv> <real.csv> [ultimo dia completo]
+    python seguimiento_v2.py <periodo> <insumos.csv> <real.csv> [ultimo dia completo] [v2 | firmada]
     python seguimiento_v2.py 202610 datos_tarea25/insumos_octubre.csv datos_tarea25/real_v2_octubre.csv 5
 
 La meta NO se recalcula: se lee la serie que `meta_v2.py` dejo junto a los insumos
@@ -10,6 +10,9 @@ La meta NO se recalcula: se lee la serie que `meta_v2.py` dejo junto a los insum
 esquema que los bloques 'real' y 'real_pob' de tarea24_v2_septiembre.sql), con el universo de la
 meta: v2, arrastre por DNI fuera, reenganches segun motor_v2.REENG. El stock no filtra reenganches:
 el que tuvo su reenganche despues del dia 1 era parte del stock ese dia.
+
+Desde 202701 la definicion es la firmada (`motor_v2.definicion_oficial`): la cohorte del dia 1 suma en nuevos, y la
+descomposicion de volumen y conversion la saca, porque su saldo se conoce el dia 1 y no pasa por la tasa.
 
 Dos numeros, como pide CLAUDE.md -- nunca uno solo:
   - AVANCE contra la trayectoria de la meta: real acumulado / proyectado acumulado al mismo dia.
@@ -43,12 +46,14 @@ def leer_meta(periodo, insumos):
     series = collections.defaultdict(list)
     with open(ruta) as f:
         for r in csv.DictReader(f):
-            series[r["medida"]].append({k: float(r[k]) for k in ("proy_stock", "proy_nuevos", "proy_total")})
+            series[r["medida"]].append({k: float(r[k]) for k in ("proy_stock", "proy_nuevos", "proy_total")}
+                                      | {"proy_nuevos_d1": float(r.get("proy_nuevos_d1") or 0)})
     return series, ruta
 
 
-def leer_real(path):
-    """({medida: {componente: {dia: valor}}}, {dia: saldo que entro en mora}) del universo de la meta."""
+def leer_real(path, definicion="v2"):
+    """({medida: {componente: {dia: valor}}}, {dia: saldo que entro en mora}) del universo de la meta.
+    firmada: mismo universo que v2, con la cohorte del dia 1 (d1 = 1) del lado de nuevos."""
     real = {m: {"stock": collections.defaultdict(float), "nuevos": collections.defaultdict(float)}
             for m, _ in TITULOS}
     entradas = collections.defaultdict(float)
@@ -61,9 +66,10 @@ def leer_real(path):
             if r["componente"] == "nuevos" and r["reeng"] == "1" and not MV.REENG:
                 continue
             d = int(r["dia"])
+            comp = "nuevos" if definicion == "firmada" and r["d1"] == "1" else r["componente"]
             if r["bloque"] == "real":
-                real["act"][r["componente"]][d] += float(r["saldo"] or 0)
-                real["reb"][r["componente"]][d] += float(r["rebaje"] or 0)
+                real["act"][comp][d] += float(r["saldo"] or 0)
+                real["reb"][comp][d] += float(r["rebaje"] or 0)
             else:
                 entradas[d] += float(r["saldo"] or 0)
     return real, entradas
@@ -104,12 +110,14 @@ def reporte(titulo, meta, real, n, periodo):
     return s
 
 
-def descomposicion(periodo, insumos, s_alfa, entradas, n):
+def descomposicion(periodo, insumos, s_alfa, entradas, n, real_d1=0.0):
+    """`real_d1`: lo asegurado por la cohorte del dia 1 si esta dentro de real_nuevos (firmada)."""
     cal = MV.leer_insumos(insumos)[1]
     ventana = MV.ventana_meta(periodo)
     p = V.tasa(V.tasa_mensual("v2", MV.ARRASTRE, MV.REENG, ancla=MV.TASA_ANCLADA), *ventana)
     p_dias = V.tasa(V.tasa_mensual("v2", MV.ARRASTRE, MV.REENG, ancla=MV.TASA_ANCLADA, dias=(2, n)), *ventana)
-    a_real, a_proy = s_alfa[-1]["real_nuevos"], s_alfa[-1]["proy_nuevos"]
+    a_real = s_alfa[-1]["real_nuevos"] - real_d1
+    a_proy = s_alfa[-1]["proy_nuevos"] - s_alfa[-1].get("proy_nuevos_d1", 0.0)
     print("=" * 96)
     print(f"DESCOMPOSICION DE LA BRECHA DE NUEVOS (Enfoque alfa), dias 2-{n}")
     print("=" * 96)
@@ -145,9 +153,12 @@ def descomposicion(periodo, insumos, s_alfa, entradas, n):
             "activado_real": a_real, "activado_proy": a_proy, "volumen_hasta": h}
 
 
-def main(periodo, insumos, real_path, n):
+def main(periodo, insumos, real_path, n, definicion=None):
+    definicion = definicion or MV.definicion_oficial(periodo)
     meta, ruta_meta = leer_meta(periodo, insumos)
-    real, entradas = leer_real(real_path)
+    real, entradas = leer_real(real_path, definicion)
+    if definicion == "firmada" and not any(x["proy_nuevos_d1"] for x in meta["act"]) and MV.leer_insumos(insumos, solo_d1=True)[0]:
+        raise SystemExit(f"{ruta_meta} no se armo con la definicion firmada: re-correr meta_v2.py")
     print(f"Meta: {ruta_meta} | real: {real_path} | reenganches {'incluidos' if MV.REENG else 'fuera'},"
           f" arrastre {MV.ARRASTRE}\n")
     salida = []
@@ -156,7 +167,12 @@ def main(periodo, insumos, real_path, n):
         salida += [{"medida": medida, **x} for x in s]
         if medida == "act":
             s_alfa = s
-    descomposicion(periodo, insumos, s_alfa, entradas, n)
+    d1 = 0.0
+    if definicion == "firmada":
+        sin_d1 = leer_real(real_path, "v2")[0]["act"]["nuevos"]
+        d1 = acumular_real(real["act"]["nuevos"], n)[-1] - acumular_real(sin_d1, n)[-1]
+        print(f"Cohorte del dia 1 (alfa): real S/ {d1:,.0f}, esperado S/ {s_alfa[-1]['proy_nuevos_d1']:,.0f}\n")
+    descomposicion(periodo, insumos, s_alfa, entradas, n, d1)
     ruta = os.path.join(os.path.dirname(real_path), f"seguimiento_v2_{periodo}.csv")
     with open(ruta, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(salida[0].keys()))
@@ -166,6 +182,6 @@ def main(periodo, insumos, real_path, n):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (4, 5):
+    if len(sys.argv) not in (4, 5, 6):
         raise SystemExit(__doc__)
-    main(sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]) if len(sys.argv) == 5 else 12)
+    main(sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]) if len(sys.argv) >= 5 else 12, *sys.argv[5:])

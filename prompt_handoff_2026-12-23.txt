@@ -1,0 +1,62 @@
+HANDOFF 2026-12-23 — LA META DE ENERO 2027 CON LA DEFINICIÓN FIRMADA DE ANTIGUO / NUEVO
+
+Reemplaza al de 2026-12-21. Leer primero CLAUDE.md, ESTADO.md (bloque 2026-12-23), GLOSARIO.md («Antiguos / stock»),
+DECISIONES.md (última entrada) y PENDIENTES.md tarea 28.
+
+DÓNDE ESTÁ
+- Desde enero 2027 la meta oficial usa la definición firmada por Jeoseanne Arroyo, Data Owner (2026-12-21; Luis la adoptó
+  para la meta de enero el 23-dic): antiguo = dias_mora_mes_anterior > 0; nuevo = el resto que entra en mora, incluido
+  quien vence el último día del mes anterior. En el motor es `firmada`: el universo de v2 con la cohorte del día 1 en
+  NUEVOS, sobre su saldo real y sin tasa. La elige sola motor_v2.definicion_oficial (v2 hasta 202612, firmada desde 202701).
+- Noviembre cerrado contra su meta oficial v2: capital asegurado 1.021, recupero 0.936 (real / meta).
+- Diciembre NO tiene meta oficial. La armada el 23-dic es de CALIBRACIÓN: S/21,064,973 y S/3,971,785; al 22-dic, 1.054 y
+  0.965. No reemplaza ninguna meta salvo que Luis lo decida.
+- Backtest con el motor actual: firmada y v2 dan lo mismo en el total. Se adopta por ser la definición acordada.
+
+QUÉ HACER DESDE EL 2-ENE-2027 (sábado). No antes: hace falta la foto completa del 1-ene.
+1. Mirar las fotos (sql_meta/202701_*.sql ya está generado; si se borró: python preparar_mes.py 202701):
+     bash scripts/correr_mes.sh 202701 frescura
+   Tiene que haber foto del 1-ene con último cambio cerca de las 22:30, y calendario hasta el 1-ene.
+2. Insumos y matrices, en paralelo (~1 min; el script se niega antes del día 2):
+     bash scripts/correr_mes.sh 202701 fijar
+3. En curvas_v2.py: MES_MATRICES = "202701". Es la única línea que se toca.
+4. Control ANTES de fijar, sobre una COPIA de datos_tarea28/insumos_diciembre.csv en otra carpeta (meta_v2.py escribe
+   al lado de los insumos): python meta_v2.py 202612 <copia> firmada
+   Tiene que dar cerca de S/21,064,973 y S/3,971,785. Las re-expresiones anteriores movieron entre 0.01 % y 0.15 %.
+5. Fijar:  python meta_v2.py 202701 datos_meta/insumos_202701.csv
+   Mostrar a Luis los dos enfoques, antiguos 1-8 y 9-30, y la cohorte del día 1, y esperar su OK.
+6. Cerrar diciembre al 31 (calibración):
+     python preparar_mes.py 202612 && bash scripts/correr_mes.sh 202612 seguir
+     python seguimiento_v2.py 202612 datos_tarea28/insumos_diciembre.csv datos_meta/real_202612.csv 31 firmada
+     cp datos_meta/real_202612.csv datos_tarea28/real_diciembre.csv
+     cp datos_meta/real_tramo_202612.csv datos_tarea28/real_tramo_202612.csv
+     python armar_meta_diciembre.py 31      # y revisar a mano todos los textos de meta_diciembre.html
+7. Cuadrar enero contra la cohorte. El 1-ene es feriado y el 2 y 3 son fin de semana: la primera asignación esperable es
+   la del lunes 4-ene, así que se cuadra desde el 5:
+     bash scripts/correr_mes.sh 202701 seguir && python cuadre_tarea28.py datos_meta/cuadre_202701.csv
+8. Cada día:  bash scripts/correr_mes.sh 202701 seguir
+              python seguimiento_v2.py 202701 datos_meta/insumos_202701.csv datos_meta/real_202701.csv <último día completo>
+9. Artifact «Meta de enero» (privado): copiar armar_meta_diciembre.py y meta_diciembre.html, cambiar P, I, R, TR, HTML y las
+   fechas de los textos, y QUITAR el aviso de «no es una meta oficial».
+
+ABIERTO (decide Luis)
+- Recupero de antiguos por debajo de la meta: cuarto mes seguido (sep a dic); con la firmada ya pasaba en abr, jun y ago.
+  La meta de enero de esa parte puede salir alta. No se ajustó nada; falta el análisis de la causa.
+- CLAUDE.md ya trae la definición firmada desde enero 2027 (OK del usuario, 23-dic); v2 queda como la de sep-nov 2026.
+- Refrescar el artifact «Meta de noviembre», que muestra el corte al 8-nov.
+- Reunión con Jossy: artifact «Antiguo y nuevo por vista» (privado).
+- vw_seguimiento_diario_cohorte_tramo corta con tipo_mora: no va a cuadrar en antiguo / nuevo. No es de este repo.
+
+TRAMPAS NUEVAS
+- tipo_mora NO es la definición firmada: es días de mora >= día del mes, y llama antiguo a quien vence el último día del
+  mes anterior. En diciembre son 1,533 créditos y S/3.1M. Para medir: antiguo_nuevo en cobranzas_fct_cohorte_asignacion.
+- `v1` (en mora al cierre) tampoco es la firmada: incluye a quien pagó el último día del mes.
+- El recupero de la meta (rebaje) y el de la cohorte (capital de quien pagó o se refinanció) no son la misma medida.
+- No editar las fechas de los .sql de diciembre: son las plantillas de preparar_mes.py. python preparar_mes.py --control
+  comprueba que siguen reproduciendo noviembre y diciembre.
+- Los insumos de un mes leídos semanas después no son idénticos a los del día 1 (fecha valor, bug 26).
+- Las del handoff del 9-nov siguen valiendo.
+
+REGLAS: no ajustar parámetros después de ver el real; corregir el universo aunque el error suba; el tramo se reporta en
+1-8 y 9-30 aunque se calibre con 1-8 / 9-15 / 16-30. Athena solo lectura. Commit y push solo cuando Luis lo pida: nada de la
+tarea 28 está commiteado al 23-dic.

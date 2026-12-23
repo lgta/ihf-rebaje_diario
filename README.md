@@ -16,7 +16,7 @@ Ver [`ESTADO.md`](ESTADO.md) para el detalle.
 
 ## Empezar por acá
 
-**[`prompt_handoff_2026-09-13.txt`](prompt_handoff_2026-09-13.txt)** — si vas a arrancar una
+**[`prompt_handoff_2026-12-23.txt`](prompt_handoff_2026-12-23.txt)** — si vas a arrancar una
 sesión nueva, empieza por acá: orden de lectura, dónde está el proyecto, qué está resuelto y no
 hay que re-probar, las tareas abiertas en orden, el ciclo mensual para fijar la meta siguiente y
 las trampas conocidas. *(Los handoffs anteriores — `2026-09-11`, `2026-09-02` y `2026-08-26` —
@@ -35,6 +35,8 @@ lo que falta sin releer todo el historial.
 
 | Documento | Público | Contenido |
 |---|---|---|
+| [📍 Meta de diciembre](https://claude.ai/artifact/5wp4c1pbUCLyY3qjADDFgK) — `meta_diciembre.html` | Interno, calibración | Diciembre con la definición firmada de antiguo / nuevo; no es meta oficial (tarea 28). Datos: `armar_meta_diciembre.py <día>` |
+| [🏷️ Antiguo y nuevo por vista](https://claude.ai/artifact/CB3bMv4ChKXkRxcg3gKBrf) — `antiguo_nuevo_vistas.html` | Reunión con Jossy | Cómo clasifica cada vista a antiguo / nuevo, cuánto pesa cada mes y el cuadre de noviembre con motivos (tarea 28) |
 | [🌡️ Riesgo de cobranza en las curvas](https://claude.ai/artifact/B2jGBzDFD5nb5vxTaFBKKt) — `riesgo_cobranza.html` | Equipo, evaluación | ¿El riesgo del modelo de cobranza corta el rebaje? Curvas por nivel de riesgo, dentro de banda y tramo, mes a mes, y su peso en la meta (tarea 26, no adoptada) |
 | [📍 Meta de noviembre](https://claude.ai/artifact/A2enbKUA7j3AyPmEqsqP1P) — `meta_noviembre.html` | Equipo, se refresca cada día | Meta de noviembre (motor v2, insumos del 1-nov) y el control diario contra la trayectoria, con recupero, el cuadre contra la asignación del 2-nov y el cierre de octubre. Datos: `armar_meta_noviembre.py <día>` |
 | [📍 Meta de octubre](https://claude.ai/artifact/XmZjaoCMUhjBN84W31ZJuV) — `meta_octubre.html` | Equipo, cerrado al 31-oct | Meta de octubre (motor v2, fijada el día 1) y el control diario contra la trayectoria, con recupero y el cierre de septiembre. Datos: `armar_meta_octubre.py <día>` |
