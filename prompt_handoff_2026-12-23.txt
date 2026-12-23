@@ -43,6 +43,11 @@ ABIERTO (decide Luis)
 - Recupero de antiguos por debajo de la meta: cuarto mes seguido (sep a dic); con la firmada ya pasaba en abr, jun y ago.
   La meta de enero de esa parte puede salir alta. No se ajustó nada; falta el análisis de la causa.
 - CLAUDE.md ya trae la definición firmada desde enero 2027 (OK del usuario, 23-dic); v2 queda como la de sep-nov 2026.
+- Marco de negocio (repo modelo_cobranzas, docs/negocio, y su copia instalada en ~/.claude/skills): SKILL.md §2 y
+  definiciones.md §«Antiguo / nuevo» todavía abren con la definición del 13-sep (en mora el día 1). Falta el OK de Luis para
+  poner la firmada, vigente en la meta desde enero 2027. Es otro repo: no se tocó.
+- Artifact «Meta de diciembre»: la versión final no se volvió a mirar en pantalla después de los últimos cambios de texto y
+  de tamaño de los indicadores.
 - Refrescar el artifact «Meta de noviembre», que muestra el corte al 8-nov.
 - Reunión con Jossy: artifact «Antiguo y nuevo por vista» (privado).
 - vw_seguimiento_diario_cohorte_tramo corta con tipo_mora: no va a cuadrar en antiguo / nuevo. No es de este repo.

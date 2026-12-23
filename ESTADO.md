@@ -197,7 +197,7 @@
 >
 > **TAREA 27 (idea del usuario): un SEGUNDO TIPO DE SEGUIMIENTO, el de la base real.** Stock igual que contra la
 > meta; nuevos = las entradas reales de cada día por las curvas históricas. Parte la brecha de nuevos en volumen
-> y efectividad (`PENDIENTES.md` tarea 27). Lo del 1-oct **no está commiteado**.
+> y efectividad (`PENDIENTES.md` tarea 27).
 
 > **2026-09-15 (tarde) — TAREA 26: EL RIESGO DE COBRANZA CORTA EL REBAJE. Evaluación pedida por el usuario
 > ("no modifiques técnicas, esto es solo una evaluación"): no se tocó el motor, las curvas ni las metas.** Variable:
