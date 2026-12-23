@@ -58,5 +58,5 @@ TRAMPAS NUEVAS
 - Las del handoff del 9-nov siguen valiendo.
 
 REGLAS: no ajustar parámetros después de ver el real; corregir el universo aunque el error suba; el tramo se reporta en
-1-8 y 9-30 aunque se calibre con 1-8 / 9-15 / 16-30. Athena solo lectura. Commit y push solo cuando Luis lo pida: nada de la
-tarea 28 está commiteado al 23-dic.
+1-8 y 9-30 aunque se calibre con 1-8 / 9-15 / 16-30. Athena solo lectura. Commit y push solo cuando Luis lo pida: la
+tarea 28 se commiteó y pusheó a origin el 23-dic.
